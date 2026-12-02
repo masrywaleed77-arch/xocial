@@ -1185,7 +1185,7 @@ article .pgx-fsrc{padding:0 0 8px}
 <div id="splash"><div><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><b>Xocial</b><small>تواصل . شارك . كن أنت</small></div></div>
 
 <header>
-  <div class="logo" id="logoBtn"><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><span>Xocial</span><em class="xprev">معاينة v60 · بيانات نموذجية</em></div>
+  <div class="logo" id="logoBtn"><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><span>Xocial</span><em class="xprev">معاينة v65 · بيانات نموذجية</em></div>
   <div class="ic"><button id="plusBtn" hidden aria-label="منشور جديد"><svg class="si"><use href="#i-plus"/></svg></button><button id="sndBtn" hidden aria-label="الصوت"><svg class="si"><use href="#i-sound"/></svg></button>
     <button id="srchBtn" aria-label="بحث"><svg class="si"><use href="#i-search"/></svg></button>
     <button class="badge" id="msgBtn" aria-label="رسائل"><svg class="si"><use href="#i-send"/></svg><i hidden>0</i></button>
@@ -1374,12 +1374,17 @@ function setTheme(v){try{localStorage.setItem('xtheme',v)}catch(e){}document.doc
 try{const t=localStorage.getItem('xtheme');if(t)setTheme(t)}catch(e){}
 async function openPermalink(){let m='';try{m=sessionStorage.getItem('xpost')||'';sessionStorage.removeItem('xpost')}catch(e){}m=m||location.hash;const x=/^#post=([\w-]{1,120})$/.exec(m);if(!x)return;const id=x[1];if(!S.posts[id]){const r=await sb.from('docs').select('id,data').eq('col','posts').eq('id',id).limit(1);if(r.data&&r.data[0])S.posts[id]=r.data[0].data}if(!S.posts[id]){toast('المنشور غير متاح أو اتحذف');return}PIN=id;need([S.posts[id].uid]);go('home')}
 const rowFollow=(id,extra='')=>`<div class="row"><span class="ulink" data-uid="${esc(id)}">${av(id)}</span><div><b>${esc(nm(id))}</b>${N[id]&&N[id].private?' 🔒':''}</div>${fbBtn(id)}${extra}</div>`;
-function srRes(){const q=$('#srq').value.trim().toLowerCase(),r=$('#srr');if(!q){r.innerHTML='<div class="card" style="color:var(--tx2)">اكتب كلمة للبحث في الأشخاص والمنشورات (آخر المنشورات المحمّلة فقط).</div>';return}
- const pp=PEOPLE.filter(p=>nm(p.id).toLowerCase().includes(q)).slice(0,10),ps=Object.entries(S.posts).filter(([,p])=>(p.x||'').toLowerCase().includes(q)&&p.ts<=Date.now()).sort((a,b)=>b[1].ts-a[1].ts).slice(0,20);
- const html=(pp.length?'<div class="card"><b>أشخاص قد تعرفهم</b><br><small style="color:var(--tx2)">للبحث بالاسم أو في المنشورات اضغط على أيقونة البحث فوق</small></div>'+pp.map(p=>rowFollow(p.id)).join(''):'')+(ps.length?'<div class="card"><b>المنشورات</b></div>'+ps.map(([id,p])=>post(p,id)).join(''):'');r.innerHTML=html||'<div class="card" style="color:var(--tx2)">مفيش نتائج.</div>'}
+let SRQT=0,SRD=null;
+function srRes(srv){const q=$('#srq').value.trim().toLowerCase(),r=$('#srr');if(!q){r.innerHTML='<div class="card" style="color:var(--tx2)">اكتب كلمة للبحث في كل الأشخاص والمنشورات على Xocial.</div>';return}
+ const pp=PEOPLE.filter(p=>nm(p.id).toLowerCase().includes(q)).slice(0,10),ps=Object.entries(S.posts).filter(([,p])=>(p.x||'').toLowerCase().includes(q)&&p.ts<=Date.now()&&!BLK.has(p.uid)).sort((a,b)=>b[1].ts-a[1].ts).slice(0,20);
+ const html=(pp.length?'<div class="card"><b>أشخاص</b></div>'+pp.map(p=>rowFollow(p.id)).join(''):'')+(ps.length?'<div class="card"><b>المنشورات</b></div>'+ps.map(([id,p])=>post(p,id)).join(''):'');r.innerHTML=(html||'<div class="card" style="color:var(--tx2)">مفيش نتائج.</div>')+(srv===0?'<div class="card" style="color:var(--tx2);font-size:12px">بيحمّل نتايج أكتر من السيرفر...</div>':'')}
+async function srFetch(){const q0=$('#srq').value.trim();if(!q0||q0.length<2||(typeof DEMO!=='undefined'&&DEMO))return;const tk=++SRQT,q=q0.replace(/[%_]/g,'').toLowerCase();if(!q)return;
+ try{const x=await profs(g=>g.ilike('name','%'+q+'%').neq('id',me.id).limit(10));(x.data||[]).forEach(p=>{if(!N[p.id])N[p.id]=p;if(!PEOPLE.find(o=>o.id===p.id))PEOPLE.push(p)})}catch(e){}
+ try{const r=await sb.from('docs').select('id,data').eq('col','posts').ilike('data->>x','%'+q+'%').order('ts',{ascending:false}).limit(30);(r.data||[]).forEach(d=>{if(d.data){S.posts[d.id]=d.data;need([d.data.uid])}})}catch(e){}
+ if(tk===SRQT&&$('#srq')&&$('#srq').value.trim()===q0)srRes(1)}
 function flList(k){const fo=Object.values(S.fw),ids=k==='in'?fo.filter(f=>f.b===me.id&&f.st!=='pending').map(f=>f.a):fo.filter(f=>f.a===me.id).map(f=>f.b);return ids.map(i=>rowFollow(i,k==='in'?`<button class="btn g rmf" data-id="${esc(kk(i)+'_'+kk(me.id))}">إزالة</button>`:'')).join('')||'<div class="card" style="color:var(--tx2)">لا يوجد أحد هنا بعد.</div>'}
 function openPg(t,k){PG=k;$('#pgT').textContent=t;$('#pg').hidden=false;closeAll();const b=$('#pgB');
- if(k==='search'){b.innerHTML='<div style="padding:12px"><input id="srq" class="srq" placeholder="ابحث عن شخص أو منشور..." autocomplete="off"></div><div id="srr"></div>';$('#srq').oninput=srRes;srRes();setTimeout(()=>$('#srq').focus(),100)}
+ if(k==='search'){b.innerHTML='<div style="padding:12px"><input id="srq" class="srq" placeholder="ابحث عن شخص أو منشور..." autocomplete="off"></div><div id="srr"></div>';$('#srq').oninput=()=>{srRes();clearTimeout(SRD);const q=$('#srq').value.trim();if(q.length>=2&&(typeof DEMO==='undefined'||!DEMO)){SRD=setTimeout(()=>{srRes(0);srFetch()},350)}};srRes();setTimeout(()=>$('#srq').focus(),100)}
  else if(k==='in'||k==='out'){const fo=Object.values(S.fw);need(k==='in'?fo.filter(f=>f.b===me.id).map(f=>f.a):fo.filter(f=>f.a===me.id).map(f=>f.b));pgDraw()}
  else if(k==='set'){b.innerHTML=`<div class="card"><b>المظهر</b><div class="ntabs" style="padding:8px 0 0"><button data-th="auto">تلقائي</button><button data-th="light">نهاري</button><button data-th="dark">ليلي</button></div></div><div class="card"><b>الأصوات</b><button class="btn g" id="stSnd">${MUTE?'الأصوات متوقفة':'الأصوات مفعّلة'}</button></div><div class="card"><b>خصوصية المتابعة</b><button class="btn g" id="stPriv">${me.private?'🔒 حساب خاص: أوافق على المتابعين':'🌐 حساب عام: أي حد يتابعني'}</button><small style="color:var(--tx2)">لو خاص، أي حد عايز يتابعك بيبعتلك طلب وانت تقبله أو ترفضه.</small></div><div class="card"><b>الأمان والقانوني</b><button class="btn g" data-lg="blocked">🚫 المحظورين</button><button class="btn g" data-lg="terms">شروط الاستخدام</button><button class="btn g" data-lg="privacy">سياسة الخصوصية</button></div><div class="card"><b>شارك Xocial</b><button class="btn g" id="stInvite">📣 ادعُ أصدقاءك</button></div><div class="card"><b>الحساب</b><p>${esc(me.name)}</p><button class="btn g" id="stLogout">تسجيل الخروج</button></div>`}}
 function pgDraw(){if($('#pg').hidden)return;if(PG==='in'||PG==='out')$('#pgB').innerHTML=(PG==='in'?'':'')+flList(PG)+'<div class="card" style="color:var(--tx2);font-size:12px">بتظهر لك علاقاتك أنت بس، لأن قاعدة البيانات بتخفي علاقات الآخرين لخصوصيتهم.</div>';else if(PG==='search'&&$('#srq'))srRes()}
@@ -1705,7 +1710,7 @@ function go(t,keep){if(!keep)VU=null;$$('.view').forEach(v=>v.hidden=v.id!=='v-'
 $$('nav button,.mi[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
 $('#v-reels').innerHTML=[0,1,2].map(i=>`<div class="reel" style="background:${grads[i]}">ريلز قريبًا</div>`).join('');
 const closeAll=()=>{$('#drawer').classList.remove('show');$('#sheet').classList.remove('show');$('#rpSheet').classList.remove('show');$('#ov').classList.remove('show')};
-function openSheet(m){mode=m;closeAll();$('#privacyRow').hidden=m==='story';$('#sheetT').textContent=m==='story'?'إنشاء قصة (تختفي بعد ٢٤ ساعة)':'إنشاء منشور';$('#sheet').classList.add('show');$('#ov').classList.add('show');setTimeout(()=>$('#newTxt').focus(),250)}
+function openSheet(m){mode=m;closeAll();$('#privacyRow').hidden=m==='story';if(m!=='story')$('#visibility').value=me.private?'followers':'public';$('#sheetT').textContent=m==='story'?'إنشاء قصة (تختفي بعد ٢٤ ساعة)':'إنشاء منشور';$('#sheet').classList.add('show');$('#ov').classList.add('show');setTimeout(()=>$('#newTxt').focus(),250)}
 $('#menuBtn').onclick=()=>{$('#drawer').classList.add('show');$('#ov').classList.add('show')};
 $('#ov').onclick=closeAll;
 $('#composeBtn').onclick=$('#plusBtn').onclick=()=>openSheet('post');
@@ -1720,7 +1725,7 @@ $('#fi').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  if(f.type&&f.type.indexOf('video')===0){FILE=f;$('#prev').textContent=f.name;return}
  if(window.XEditor){XEditor.open([f],{title:'تعديل صورة المنشور',onDone:function(list){FILE=list[0];var p=$('#prev');p.textContent='صورة معدّلة';p.style.color='var(--bl)';var o=$('#prevImg');if(o){try{URL.revokeObjectURL(o.src)}catch(e){}o.remove()}var im=document.createElement('img');im.id='prevImg';im.alt='معاينة الصورة';im.src=URL.createObjectURL(FILE);im.style.cssText='display:block;max-width:100%;max-height:220px;border-radius:12px;margin:8px 0;object-fit:cover';p.parentNode.insertBefore(im,p.nextSibling)}});return}
  FILE=f;$('#prev').textContent=f.name};
-const shrink=f=>new Promise(res=>{const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=u});
+const shrink=f=>new Promise(res=>{if(f.type==='image/gif')return res(f);const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||f),'image/jpeg',.82)};im.onerror=()=>res(f);im.src=u});
 $('#publish').onclick=async()=>{const v=$('#newTxt').value.trim();if(!v&&!FILE)return;
  const b=$('#publish');b.disabled=true;let m=null;
  if(FILE){try{b.textContent='جاري الرفع...';const vid=FILE.type.startsWith('video'),blob=vid?FILE:await shrink(FILE),r=await as.upload(blob);m={id:r.id,k:vid?'v':'i'}}catch(e){toast('فشل رفع الملف: '+((e&&(e.code||e.message))||''));b.disabled=false;b.textContent='نشر';return}}
@@ -1793,7 +1798,9 @@ try{
 }catch(e){}
 (async()=>{
  if(SUPA_URL.startsWith('PASTE')){$('#login').hidden=false;$('#gbtn').hidden=true;$('#lmsg').textContent='لم يتم إعداد Supabase بعد. اتبع ملف README.';return}
- sb=DEMO?demoClient():supabase.createClient(SUPA_URL,SUPA_KEY);sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){const np=prompt('اكتب كلمة المرور الجديدة (٦ حروف على الأقل):');if(np&&np.length>=6)sb.auth.updateUser({password:np}).then(r=>toast(r.error?authErr(r.error):'تم تغيير كلمة المرور'));else toast('ما اتغيّرتش كلمة المرور')}});
+ function showReset(){if(document.getElementById('rstOv'))return;const o=document.createElement('div');o.className='rpov';o.id='rstOv';o.innerHTML='<div class="rpbx"><b>كلمة مرور جديدة</b><small>اكتب كلمة المرور الجديدة لحسابك (٦ حروف أو أكثر).</small><input type="password" id="rst1" placeholder="كلمة المرور الجديدة" style="border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);padding:10px;font:inherit"><input type="password" id="rst2" placeholder="تأكيد كلمة المرور" style="border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);padding:10px;font:inherit"><div class="rpbt"><button class="btn primary" id="rstGo">حفظ</button><button class="btn g" id="rstNo">إلغاء</button></div></div>';document.body.appendChild(o);o.querySelector('#rstNo').onclick=()=>{o.remove();toast('ما اتغيّرتش كلمة المرور')};o.querySelector('#rstGo').onclick=()=>{const a=o.querySelector('#rst1').value,b=o.querySelector('#rst2').value;if(a.length<6)return toast('٦ حروف على الأقل');if(a!==b)return toast('الكلمتين مش متطابقين');o.querySelector('#rstGo').disabled=true;sb.auth.updateUser({password:a}).then(r=>{o.remove();toast(r.error?authErr(r.error):'تم تغيير كلمة المرور')})}}
+window.showReset=showReset;
+sb=DEMO?demoClient():supabase.createClient(SUPA_URL,SUPA_KEY);sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')showReset()});
  $('#gbtn').onclick=()=>{try{sessionStorage.setItem('xpost',location.hash)}catch(e){}sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}})};
  const{data:{session}}=await sb.auth.getSession();
  if(!session){$('#login').hidden=false;return}
@@ -1803,7 +1810,7 @@ try{
  $('#login').hidden=true;if(DEMO){const w=$('#warn');w.hidden=false;w.textContent='وضع تجريبي محلي: بيانات وهمية على جهازك فقط، ومفيش اتصال بـ Supabase.'}
  as={upload:async b=>{const ext=((b.type||'').split('/')[1]||'bin').replace(/[^a-z0-9]/gi,'').slice(0,5)||'bin',path=me.id+'/'+rid()+'.'+ext,x=await sb.storage.from('media').upload(path,b,{contentType:b.type});if(x.error)throw x.error;return{id:path}}};
  $('#logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
- C.forEach(sub);loadPeople();loadMyProfile();loadBlocks();initCalls();paint(1);setInterval(draw,30000);openPermalink();
+ ['posts','rx','cm','ms','st','fw'].forEach(sub);setTimeout(()=>{['qa','sv','saves'].forEach(sub)},1500);loadPeople();loadMyProfile();loadBlocks();initCalls();paint(1);setInterval(draw,30000);openPermalink();
 })();
 </script>
 <div id="dsh" hidden><div class="lgh"><button id="dshX" aria-label="إغلاق">✕</button><b>لوحة المعلومات</b></div><div id="dshB"></div></div><div id="lg" hidden><div class="lgh"><button id="lgX" aria-label="إغلاق">✕</button><b id="lgT"></b></div><div id="lgB"></div></div><script id="xpro-js">
@@ -2289,7 +2296,7 @@ function decorate(){
     var label=raw.replace(/^[^\p{L}\p{N}]+/u,'').trim()||raw;
     var name='dots';
     Object.keys(ICO).forEach(function(c){if(b.classList.contains(c))name=ICO[c]});
-    b.innerHTML=ic(name)+'<span>'+label+'</span>';
+    b.innerHTML=ic(name);var sp=document.createElement('span');sp.textContent=label;b.appendChild(sp);
   });
   /* اسم القصة تحت الدائرة: تغليفه في span لقصّه لو طويل */
   qq('#stories .st[data-s]').forEach(function(t){
@@ -2306,7 +2313,7 @@ function decorate(){
     if(!raw||b.dataset.xb===raw)return;
     b.dataset.xb=raw;
     var label=raw.replace(/^[^\p{L}\p{N}＋]+/u,'').trim()||raw;
-    if(label!==raw)b.innerHTML='<span>'+label+'</span>';
+    if(label!==raw){b.innerHTML='';var sp2=document.createElement('span');sp2.textContent=label;b.appendChild(sp2)}
   });
 }
 
@@ -2868,7 +2875,7 @@ window.XV=xvOpen; /* للاختبار */
   function openPlace(id){
     var p=null;for(var i=0;i<PLACES.length;i++)if(PLACES[i].id===id)p=PLACES[i];
     if(!p)return;
-    var d=placePage(),c=catOf(p.k),src=SRC[p.s]||null;if(p.u)src=null;else if(p.su&&src)src={n:src.n,u:p.su};
+    var d=placePage(),c=catOf(p.k),src=SRC[p.s]||null;if(p.u)src=null;else if(p.su&&src&&/^https:\/\//.test(p.su))src={n:src.n,u:p.su};
     var tel=p.ph?(/^19\d{3}$/.test(p.ph)?'tel:'+p.ph:'tel:+2'+p.ph.replace(/^0?/,'0')):null;
     var wn=p.wa||p.ph;var wa=wn&&/^0?1\d{9}$/.test(wn)?'https://wa.me/2'+wn.replace(/^0?/,'0')+'?text='+encodeURIComponent('السلام عليكم، وصلت ليكم من Xocial بخصوص '+p.n):null;
     var ct=cityOf(p.c).t;var nav='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n+' '+ct+' الشرقية');
