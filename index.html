@@ -2066,7 +2066,7 @@ html[data-theme="light"] article.card.covp>.md{background:#0b1220}
 <div id="splash"><div><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><b>Xocial</b><small>تواصل . شارك . كن أنت</small></div></div>
 
 <header>
-  <div class="logo" id="logoBtn"><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><span>Xocial</span><em class="xprev">معاينة v91 · بيانات نموذجية</em></div>
+  <div class="logo" id="logoBtn"><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><span>Xocial</span><em class="xprev">معاينة v92 · بيانات نموذجية</em></div>
   <div class="ic"><button id="plusBtn" hidden aria-label="منشور جديد"><svg class="si"><use href="#i-plus"/></svg></button><button id="sndBtn" hidden aria-label="الصوت"><svg class="si"><use href="#i-sound"/></svg></button>
     <button id="srchBtn" aria-label="بحث"><svg class="si"><use href="#i-search"/></svg></button>
     <button class="badge" id="msgBtn" aria-label="رسائل"><svg class="si"><use href="#i-send"/></svg><i hidden>0</i></button>
@@ -3320,7 +3320,7 @@ sb=DEMO?demoClient():supabase.createClient(SUPA_URL,SUPA_KEY);sb.auth.onAuthStat
  me={id:u.id,name:String(md.full_name||md.name||(u.email||'مستخدم').split('@')[0]).slice(0,40),color:PAL[parseInt(u.id.slice(0,4),16)%6],joined:u.created_at||null};
  await sb.from('profiles').upsert({id:me.id,name:me.name,color:me.color,joined:me.joined||new Date().toISOString()});
  try{await admCheckSuspended()}catch(e){}
- $('#login').hidden=true;if(DEMO){const w=$('#warn');w.hidden=false;w.innerHTML='وضع تجريبي محلي: بيانات وهمية على جهازك فقط، ومفيش اتصال <span style="white-space:nowrap">بـ Supabase</span>.<span class="xv9">معاينة v91</span>'}
+ $('#login').hidden=true;if(DEMO){const w=$('#warn');w.hidden=false;w.innerHTML='وضع تجريبي محلي: بيانات وهمية على جهازك فقط، ومفيش اتصال <span style="white-space:nowrap">بـ Supabase</span>.<span class="xv9">معاينة v92</span>'}
 async function vCompress(f){
   try{
     if(!f||!f.type||f.type.indexOf('video/')!==0)return f;
@@ -4691,7 +4691,7 @@ window.XV=xvOpen; /* للاختبار */
   /* مركز المدينة — كفر صقر، محافظة الشرقية */
   var AREA={name:'محافظة الشرقية'};
   var CITIES=[{k:'ks',t:'كفر صقر'},{k:'zag',t:'الزقازيق'},{k:'mq',t:'منيا القمح'},{k:'bil',t:'بلبيس'},{k:'ram',t:'العاشر من رمضان'},{k:'faq',t:'فاقوس'},{k:'abk',t:'أبو كبير'},{k:'hah',t:'ههيا'},{k:'dn',t:'ديرب نجم'},{k:'hus',t:'الحسينية'},{k:'ah',t:'أبو حماد'},{k:'ibr',t:'الإبراهيمية'},{k:'os',t:'أولاد صقر'},{k:'msh',t:'مشتول السوق'}];
-  var cityOf=function(k){for(var i=0;i<CITIES.length;i++)if(CITIES[i].k===k)return CITIES[i];return {k:k,t:'الشرقية'}};
+  var GOVS=[{k:'cai',t:'القاهرة'},{k:'giz',t:'الجيزة'},{k:'alx',t:'الإسكندرية'},{k:'red',t:'البحر الأحمر'},{k:'ssi',t:'جنوب سيناء'},{k:'dak',t:'الدقهلية'},{k:'shr',t:'الشرقية'},{k:'asw',t:'أسوان'},{k:'qal',t:'القليوبية'},{k:'lux',t:'الأقصر'},{k:'soh',t:'سوهاج'},{k:'mat',t:'مطروح'},{k:'beh',t:'البحيرة'},{k:'asy',t:'أسيوط'},{k:'dam',t:'دمياط'},{k:'gha',t:'الغربية'},{k:'min',t:'المنيا'},{k:'suz',t:'السويس'},{k:'mon',t:'المنوفية'},{k:'qen',t:'قنا'},{k:'bns',t:'بني سويف'},{k:'wad',t:'الوادي الجديد'},{k:'pts',t:'بورسعيد'},{k:'kfs',t:'كفر الشيخ'},{k:'fay',t:'الفيوم'},{k:'ism',t:'الإسماعيلية'},{k:'nsi',t:'شمال سيناء'}];var GOVN={};GOVS.forEach(function(g){GOVN[g.k]=g.t});var SHC={};CITIES.forEach(function(c){SHC[c.k]=1});var cityOf=function(k){for(var i=0;i<CITIES.length;i++)if(CITIES[i].k===k)return CITIES[i];if(GOVN[k])return {k:k,t:GOVN[k]};return {k:k,t:'الشرقية'}};function mergeGov(code){var rows=(window.XDIR_EG||{})[code]||[];var seen={};PLACES.forEach(function(p){seen[p.id]=1});var add=0;rows.forEach(function(p){if(!seen[p.id]){PLACES.push(p);seen[p.id]=1;add++}});return add}function loadGov(code){window.XDIR_EG=window.XDIR_EG||{};if((window.XDIR_EG[code]||[]).length)return;if(window.XDIR_EG['_l_'+code])return;window.XDIR_EG['_l_'+code]=1;var s=document.createElement('script');s.src='dir-eg-'+code+'.js';s.async=true;s.onload=function(){mergeGov(code);render()};s.onerror=function(){window.XDIR_EG['_l_'+code]=0;try{toast('مش قادرين نحمّل بيانات المحافظة، جرب تاني')}catch(e){}};document.head.appendChild(s)}
 
   var CATS=[
     {k:'food',t:'مطاعم',c:'#f97316'},
@@ -4731,7 +4731,7 @@ window.XV=xvOpen; /* للاختبار */
     var q=norm(st.q);
     var list=PLACES.filter(function(p){
       if(st.cat!=='all'&&p.k!==st.cat)return false;
-      if(st.city!=='all'&&p.c!==st.city)return false;
+      if(st.city!=='all'){if(st.city==='shr'){if(!(p.c==='shr'||SHC[p.c]))return false}else if(p.c!==st.city)return false}
       if(q){var hay=norm(cityOf(p.c).t+' '+p.n+' '+catOf(p.k).t+' '+(p.tg||'')+' '+(p.ad||''));if(!tokHit(hay,q))return false}
       return true;
     });
@@ -4781,7 +4781,7 @@ window.XV=xvOpen; /* للاختبار */
     if($('#v-dir')&&!$('#dirList')){
       $('#v-dir').innerHTML=
         '<div class="dirhead">'+
-          '<div class="dirtitle"><b>دليل الأماكن</b><small>'+E(AREA.name)+'</small><button class="diradd" id="dirAdd"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>أضف مكانك</button></div>'+
+          '<div class="dirtitle"><b>دليل الأماكن</b><small>'+E(st.city==='all'?'مصر كلها':(GOVN[st.city]||AREA.name))+'</small><button class="diradd" id="dirAdd"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>أضف مكانك</button></div>'+
           '<div class="dirsearch" id="dirSearchWrap"><svg class="si"><use href="#i-search"/></svg>'+
             '<input id="dirQ" type="search" inputmode="search" placeholder="ابحث باسم المكان أو النشاط" aria-label="بحث في الأماكن">'+
             '<button class="dx" id="dirX" aria-label="مسح البحث"><svg class="si"><use href="#i-close"/></svg></button></div>'+
@@ -4794,8 +4794,7 @@ window.XV=xvOpen; /* للاختبار */
         '</div>'+
         '<div class="dircount" id="dirCount"></div>'+
         '<div class="dirlist" id="dirList"></div>';
-      var cs=$('#dirCity');cs.innerHTML='<option value="all">كل محافظة الشرقية</option>'+CITIES.map(function(c){return '<option value="'+c.k+'">'+E(c.t)+'</option>'}).join('');
-      cs.onchange=function(){st.city=cs.value;st.lim=60;render()};
+      var cs=$('#dirCity');cs.innerHTML='<option value="all">كل مصر</option>'+GOVS.map(function(g){return '<option value="'+g.k+'">'+E(g.t)+'</option>'}).join('');       if(cs.value!==st.city)cs.value=st.city;       cs.onchange=function(){st.city=cs.value;st.lim=60;var sm=document.querySelector('.dirtitle small');if(sm)sm.textContent=(cs.value==='all'?'مصر كلها':(GOVN[cs.value]||AREA.name));if(cs.value!=='all')loadGov(cs.value);render()};
       $('#dirAdd').onclick=function(){openAdd()};
       var q=$('#dirQ');
       q.addEventListener('input',function(){st.q=q.value;st.lim=60;$('#dirSearchWrap').classList.toggle('has',!!q.value);render()});
