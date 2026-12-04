@@ -2066,7 +2066,7 @@ html[data-theme="light"] article.card.covp>.md{background:#0b1220}
 <div id="splash"><div><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><b>Xocial</b><small>تواصل . شارك . كن أنت</small></div></div>
 
 <header>
-  <div class="logo" id="logoBtn"><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><span>Xocial</span><em class="xprev">معاينة v90.58 · بيانات نموذجية</em></div>
+  <div class="logo" id="logoBtn"><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><span>Xocial</span><em class="xprev">معاينة v91 · بيانات نموذجية</em></div>
   <div class="ic"><button id="plusBtn" hidden aria-label="منشور جديد"><svg class="si"><use href="#i-plus"/></svg></button><button id="sndBtn" hidden aria-label="الصوت"><svg class="si"><use href="#i-sound"/></svg></button>
     <button id="srchBtn" aria-label="بحث"><svg class="si"><use href="#i-search"/></svg></button>
     <button class="badge" id="msgBtn" aria-label="رسائل"><svg class="si"><use href="#i-send"/></svg><i hidden>0</i></button>
@@ -3320,7 +3320,7 @@ sb=DEMO?demoClient():supabase.createClient(SUPA_URL,SUPA_KEY);sb.auth.onAuthStat
  me={id:u.id,name:String(md.full_name||md.name||(u.email||'مستخدم').split('@')[0]).slice(0,40),color:PAL[parseInt(u.id.slice(0,4),16)%6],joined:u.created_at||null};
  await sb.from('profiles').upsert({id:me.id,name:me.name,color:me.color,joined:me.joined||new Date().toISOString()});
  try{await admCheckSuspended()}catch(e){}
- $('#login').hidden=true;if(DEMO){const w=$('#warn');w.hidden=false;w.innerHTML='وضع تجريبي محلي: بيانات وهمية على جهازك فقط، ومفيش اتصال <span style="white-space:nowrap">بـ Supabase</span>.<span class="xv9">معاينة v90.58</span>'}
+ $('#login').hidden=true;if(DEMO){const w=$('#warn');w.hidden=false;w.innerHTML='وضع تجريبي محلي: بيانات وهمية على جهازك فقط، ومفيش اتصال <span style="white-space:nowrap">بـ Supabase</span>.<span class="xv9">معاينة v91</span>'}
 async function vCompress(f){
   try{
     if(!f||!f.type||f.type.indexOf('video/')!==0)return f;
@@ -3405,7 +3405,7 @@ async function vCompress(f){
 
  as={upload:async b=>{b=await vCompress(b);b=await vCompress(b);const ext=((b.type||'').split('/')[1]||'bin').replace(/[^a-z0-9]/gi,'').slice(0,5)||'bin',path=me.id+'/'+rid()+'.'+ext,x=await sb.storage.from('media').upload(path,b,{contentType:b.type});if(x.error)throw x.error;return{id:path}}};
  $('#logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
- ['posts','rx','cm','ms','st','fw'].forEach(sub);setTimeout(()=>{['qa','sv','saves'].forEach(sub)},1500);loadPeople();loadMyProfile();loadBlocks();initCalls();paint(1);setInterval(draw,30000);openPermalink();
+ ['posts','rx','cm','ms','st','fw'].forEach(sub);setTimeout(()=>{['qa','sv','saves'].forEach(sub)},1500);loadPeople();loadMyProfile();loadBlocks();initCalls();paint(1);try{if(window.XPush)XPush.onLogin()}catch(e){}setInterval(draw,30000);openPermalink();
 })();
 </script>
 <div id="dsh" hidden><div class="lgh"><button id="dshX" aria-label="إغلاق">✕</button><b>لوحة المعلومات</b></div><div id="dshB"></div></div><div id="svw" hidden><div class="lgh"><button id="svwX" aria-label="إغلاق">✕</button><b>العناصر المحفوظة</b></div><div id="svwB" style="padding:12px 0"></div></div><div id="lg" hidden><div class="lgh"><button id="lgX" aria-label="إغلاق">✕</button><b id="lgT"></b></div><div id="lgB"></div></div><script id="xpro-js">
@@ -4084,21 +4084,82 @@ window.XV=xvOpen; /* للاختبار */
 })();
 
 /* ============================================================
-   Push — الخطوة 1 (واجهة فقط): إذن + تسجيل SW + حالة صادقة
+   Push (Web Push) — v91: إذن + اشتراك + تخزين + فتح الشاشة من الإشعار
    ============================================================ */
 (function(){
-  var VAPID_PK='BGXEYQ9f-a0uOP2LQP65UEAuond6Ym1wgPp86hZjft3lOXYwfKRvngtV756jsvjZpq95MJucRKXJxy2Ji43FuOo'; /* المفتاح العام (آمن للنشر) */
-  function b64u(k){var p='='.repeat((4-k.length%4)%4),b=atob((k+p).replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
-  function b64e(buf){var u=new Uint8Array(buf),t='';for(var i=0;i<u.length;i++)t+=String.fromCharCode(u[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+  var FN='https://zrztpsecsdvcmgkbygeu.supabase.co/functions/v1/push';
+  var LSKEY='xpk1', LSASK='xpush_ask', PK='';
+  var BELL='<svg class="si s20"><use href="#i-bell"/></svg>';
   function $(s){return document.querySelector(s)}
   function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)}
-  function standalone(){return window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+  function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+  function supported(){return ('serviceWorker' in navigator)&&('PushManager' in window)&&(typeof Notification!=='undefined')}
+  function b64u(k){var p='='.repeat((4-k.length%4)%4),b=atob((k+p).replace(/-/g,'+').replace(/_/g,'/')),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+  function same(a,b){if(!a||!b||a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}
   function state(){
-    if(!('serviceWorker' in navigator)||!('PushManager' in window))return 'unsup';
+    if(!supported())return 'unsup';
     if(isIOS()&&!standalone())return 'ios-install';
-    if(typeof Notification==='undefined')return 'unsup';
     return Notification.permission; /* default | granted | denied */
   }
+  function t_(m){try{if(window.toast)toast(m)}catch(e){}}
+
+  async function pk(){
+    try{
+      var r=await fetch(FN,{method:'GET',headers:{apikey:(typeof SUPA_KEY!=='undefined'?SUPA_KEY:'')}});
+      if(r.ok){var j=await r.json();if(j&&j.publicKey){PK=j.publicKey;try{localStorage.setItem(LSKEY,PK)}catch(e){};return PK}}
+    }catch(e){}
+    if(PK)return PK;
+    try{var c=localStorage.getItem(LSKEY);if(c){PK=c;return PK}}catch(e){}
+    throw new Error('no push key');
+  }
+  async function reg(){
+    var r=await navigator.serviceWorker.register('sw.js');
+    try{await navigator.serviceWorker.ready}catch(e){}
+    return r;
+  }
+  /* بيضمن إن الجهاز ده مشترك ومحفوظ في الداتابيز — بيتنادى بعد الدخول وفي كل مرة يفتح التطبيق */
+  async function ensure(){
+    if(!supported()||Notification.permission!=='granted')return false;
+    if(typeof DEMO!=='undefined'&&DEMO)return false;
+    if(typeof me==='undefined'||!me||!me.id)return false;
+    if(typeof sb==='undefined'||!sb)return false;
+    var key=await pk(), kb=b64u(key), r=await reg();
+    var sub=await r.pushManager.getSubscription();
+    if(sub){
+      var cur=sub.options&&sub.options.applicationServerKey?new Uint8Array(sub.options.applicationServerKey):null;
+      if(cur&&!same(cur,kb)){try{await sub.unsubscribe()}catch(e){}sub=null}
+    }
+    if(!sub)sub=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kb});
+    var j=sub.toJSON(),k=j.keys||{};
+    var up=await sb.from('push_subscriptions').upsert({user_id:me.id,endpoint:sub.endpoint,p256dh:k.p256dh,auth:k.auth,user_agent:(navigator.userAgent||'').slice(0,200),last_seen:new Date().toISOString()},{onConflict:'endpoint'});
+    window._pushErr=up.error?(up.error.message||up.error.code||'?'):'';
+    window._pushSaved=!up.error;
+    return !up.error;
+  }
+  async function ask(){
+    var s=state();
+    if(s==='unsup'){t_('المتصفح ده مش بيدعم الإشعارات');return false}
+    if(s==='ios-install'){t_('على آيفون: ضيف التطبيق للشاشة الرئيسية الأول (مشاركة ← Add to Home Screen) وبعدين فعّل الإشعارات من هنا');return false}
+    if(s==='denied'){t_('الإشعارات مقفولة من إعدادات المتصفح للموقع ده');return false}
+    var p=await Notification.requestPermission();
+    if(p!=='granted'){paint();return false}
+    try{var ok=await ensure();t_(ok?'الإشعارات اتفعّلت ✅':'الإشعارات اتفعّلت بس الحفظ في السيرفر فشل')}
+    catch(e){t_('مش قادر أفعّل الإشعارات: '+((e&&e.message)||''))}
+    paint();return p==='granted';
+  }
+  async function testPush(){
+    try{
+      var s=await sb.auth.getSession(), t=s&&s.data&&s.data.session&&s.data.session.access_token;
+      if(!t)return t_('سجّل دخول الأول');
+      t_('بيبعت إشعار تجريبي...');
+      var r=await fetch(FN,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+t,'apikey':SUPA_KEY},body:'{}'});
+      var j={};try{j=await r.json()}catch(e){}
+      if(!r.ok)return t_('فشل: '+(j.error||r.status));
+      if(!j.subs)return t_('مفيش أجهزة مشتركة — دوس تفعيل تاني');
+      t_(j.sent?'اتبعث الإشعار ✅':'مفيش إشعار اتبعت (جرّب تفعيل من جديد)');
+    }catch(e){t_('فشل: '+((e&&e.message)||''))}
+  }
+  /* الشريط جوه شاشة الإشعارات */
   function paint(){
     var v=$('#v-notifs');if(!v)return;
     var b=$('#pushBar');
@@ -4108,43 +4169,75 @@ window.XV=xvOpen; /* للاختبار */
     }
     var st=state();
     if(st==='unsup'){if(!b.hidden)b.hidden=true;return}
-    if(b.dataset.st===st&&!b.hidden)return; /* ممنوع إعادة الرسم بدون تغيير — بيعمل حلقة mutations */
+    if(b.dataset.st===st&&!b.hidden)return;
     b.dataset.st=st;b.hidden=false;
-    if(st==='ios-install'){b.innerHTML='<div class="pb-t"><b>🔔 الإشعارات</b><small>على آيفون: ضيف التطبيق للشاشة الرئيسية الأول (مشاركة ← Add to Home Screen) وبعدين فعّل الإشعارات من هنا</small></div>';return}
-    if(st==='denied'){b.innerHTML='<div class="pb-t"><b>🔔 الإشعارات مقفولة</b><small>فعّلها من إعدادات المتصفح للموقع ده لو حابب توصلك</small></div>';return}
-    if(st==='granted'){b.innerHTML='<div class="pb-t"><b>🔔 الإشعارات مفعّلة على جهازك ✅</b><small>هتوصلك إشعارات الرسايل والتفاعلات والتعليقات وطلبات المتابعة</small></div>';return}
-    b.innerHTML='<div class="pb-t"><b>🔔 فعّل الإشعارات</b><small>توصلك رسايلك وتفاعلاتك حتى والتطبيق مقفول</small></div><button class="btn primary" id="pushGo">تفعيل</button>';
+    if(st==='ios-install'){b.innerHTML='<div class="pb-t"><b>'+BELL+' الإشعارات</b><small>على آيفون: ضيف التطبيق للشاشة الرئيسية الأول (مشاركة ← Add to Home Screen) وبعدين فعّل الإشعارات من هنا</small></div>';return}
+    if(st==='denied'){b.innerHTML='<div class="pb-t"><b>'+BELL+' الإشعارات مقفولة</b><small>فعّلها من إعدادات المتصفح للموقع ده لو حابب توصلك</small></div>';return}
+    if(st==='granted'){b.innerHTML='<div class="pb-t"><b>'+BELL+' الإشعارات مفعّلة على جهازك ✅</b><small>هتوصلك المكالمات والرسايل والتعليقات وطلبات المتابعة على شريط الموبايل</small></div><button class="btn g" id="pushTest">جرّب إشعار</button>';
+      var t1=b.querySelector('#pushTest');if(t1)t1.onclick=testPush;return}
+    b.innerHTML='<div class="pb-t"><b>'+BELL+' فعّل الإشعارات</b><small>توصلك رسايلك ومكالماتك حتى والتطبيق مقفول</small></div><button class="btn primary" id="pushGo">تفعيل</button>';
     var go=b.querySelector('#pushGo');
-    if(go)go.onclick=function(){enable(go)};
+    if(go)go.onclick=function(){ask()};
   }
-  async function enable(btn){
+  /* طلب الإذن أول ما الشخص يدخل — مرة واحدة، وبزرار */
+  function firstRun(){
+    var st=state();
+    if(st==='unsup'||st==='granted'||st==='denied')return;
+    try{if(localStorage.getItem(LSASK)==='no')return}catch(e){}
+    if(document.getElementById('pushOv'))return;
+    var ios=st==='ios-install';
+    var o=document.createElement('div');o.className='rpov';o.id='pushOv';
+    o.innerHTML='<div class="rpbx"><b>'+BELL+' '+(ios?'ثبّت التطبيق الأول':'متضيّعش رسايلك')+'</b><small>'+(ios?'على آيفون الإشعارات بتشتغل بعد ما تضيف Xocial للشاشة الرئيسية: من سفاري دوس مشاركة ← Add to Home Screen، وافتحه من الأيقونة.':'فعّل الإشعارات عشان توصلك المكالمات والرسايل على شريط الموبايل حتى والتطبيق مقفول.')+'</small><div class="rpbt">'+(ios?'<button class="btn primary" id="pushOvOk">تمام</button>':'<button class="btn primary" id="pushOvGo">تفعيل الإشعارات</button>')+'<button class="btn g" id="pushOvNo">مش دلوقتي</button></div></div>';
+    document.body.appendChild(o);
+    o.addEventListener('click',function(e){if(e.target===o){try{localStorage.setItem(LSASK,'no')}catch(x){}o.remove()}});
+    var g=o.querySelector('#pushOvGo');if(g)g.onclick=function(){o.remove();ask()};
+    var k=o.querySelector('#pushOvOk');if(k)k.onclick=function(){o.remove()};
+    o.querySelector('#pushOvNo').onclick=function(){try{localStorage.setItem(LSASK,'no')}catch(e){}o.remove()};
+  }
+  /* فتح الشات أو المكالمة من الإشعار */
+  async function openChatWith(u){
+    if(!u||typeof sb==='undefined'||!sb)return;
+    try{await need([u])}catch(e){}
+    cur=u;$('#chat').hidden=false;$('#chList').hidden=true;$('#chThread').hidden=false;
+    $('#chTitle').textContent=nm(cur);chPaint();
+    try{$('#chMsgs').scrollTop=1e9}catch(e){}
+  }
+  async function pickupCall(u,cid){
     try{
-      btn.disabled=true;btn.textContent='...';
-      var p=await Notification.requestPermission();
-      if(p!=='granted'){paint();return}
-      var reg=await navigator.serviceWorker.register('sw.js');
-      await navigator.serviceWorker.ready;
-      if(VAPID_PK){
-        try{
-          var sub=await reg.pushManager.getSubscription()||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID_PK)});
-          window._pushSub=sub;
-          if(!(typeof DEMO!=='undefined'&&DEMO)&&typeof sb!=='undefined'&&sb&&typeof me!=='undefined'&&me&&me.id){
-            var j=sub.toJSON(),kk=j.keys||{};
-            var r=await sb.from('push_subscriptions').upsert({user_id:me.id,endpoint:sub.endpoint,p256dh:kk.p256dh,auth:kk.auth,user_agent:(navigator.userAgent||'').slice(0,200),last_seen:new Date().toISOString()},{onConflict:'endpoint'});
-            window._pushSaved=!r.error;
-          }
-        }catch(se){}
-      }
-      if(window.toast)toast('الإشعارات اتفعّلت ✅');
-      paint();
-    }catch(e){paint()}
+      var x=await sb.from('docs').select('id,ts,data').eq('col','sg').gt('ts',Date.now()-90000).order('ts',{ascending:false}).limit(40);
+      (x.data||[]).reverse().forEach(function(r){var d=r.data;if(d&&d.from===u&&d.t==='offer'&&(!cid||d.cid===cid))handleSg(r,false)});
+    }catch(e){}
   }
-  var mo=new MutationObserver(function(){
-    var v=$('#v-notifs');
-    if(v&&!v.hidden)paint();
-  });
+  function route(d){
+    if(!d||!d.t)return;
+    if(d.t==='call'&&d.f){openChatWith(d.f);setTimeout(function(){pickupCall(d.f,d.c)},400);return}
+    if(d.t==='msg'&&d.f){openChatWith(d.f);return}
+    if(d.t==='post'&&d.p){try{openPostFromNotif(d.p,d.m||'')}catch(e){}return}
+    try{go('notifs')}catch(e){}
+  }
+  function deepLink(){
+    var h=location.hash||'',i=h.indexOf('#n=');
+    if(i<0)return;
+    var raw=h.slice(i+3),d=null;
+    try{d=JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g,'+').replace(/_/g,'/')))))}catch(e){}
+    try{history.replaceState(history.state,'',location.pathname+location.search)}catch(e){}
+    if(!d)return;
+    setTimeout(function(){try{route(d)}catch(e){}},900);
+  }
+  addEventListener('hashchange',function(){try{deepLink()}catch(e){}});
+  if(navigator.serviceWorker)try{navigator.serviceWorker.addEventListener('message',function(e){var d=e.data||{};if(d.xpush==='resub')ensure().catch(function(){})})}catch(e){}
+  var mo=new MutationObserver(function(){var v=$('#v-notifs');if(v&&!v.hidden)paint()});
   try{mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']})}catch(e){}
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(paint,600)});else setTimeout(paint,600);
+  window.XPush={
+    ask:ask,ensure:ensure,paint:paint,state:state,test:testPush,
+    onLogin:function(){setTimeout(function(){paint();firstRun();ensure().catch(function(){})},1200)},
+    err:function(){return window._pushErr||''}
+  };
+  function boot(){
+    setTimeout(paint,600);
+    deepLink();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 
 /* v90 preview — حسّن صياغتي (Edge Function ai-rewrite على Cloudflare Workers AI) */
