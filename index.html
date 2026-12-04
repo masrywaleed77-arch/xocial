@@ -730,7 +730,11 @@ header .xprev{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.0
 #v-reels .xreel .rl-rail{position:absolute;z-index:2}
 #v-reels .xreel .rl-au{cursor:pointer;flex-wrap:wrap}
 .xr-sub{opacity:.8;font-size:11.5px}
-.xr-empty{padding:90px 24px;text-align:center;color:var(--tx2,#9aa3b2);font-size:14px;line-height:2}
+.xr-empty{padding:78px 24px;text-align:center;color:var(--tx2,#9aa3b2);font-size:14px;line-height:2}
+.xr-empty .xre-ic{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;background:rgba(127,127,127,.10);border:1px solid rgba(127,127,127,.18)}
+.xr-empty .xre-ic .si{width:30px;height:30px;color:var(--tx2,#9aa3b2)}
+.xr-empty b{display:block;font-size:16.5px;font-weight:800;color:var(--tx,#eef2f7);margin:14px 0 8px}
+.xr-empty p{margin:0 auto;max-width:250px;font-size:13px;line-height:1.95;color:var(--tx2,#9aa3b2)}
 .pgx-vhint{display:block;margin-top:6px;color:var(--tx2,#8b95a5);font-size:11.5px;line-height:1.7}
 /* v90.36 — ريلز: شيت التعليقات، شير، دبل تاتش، كابشن قابل للفتح */
 #v-reels .reel p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -1975,7 +1979,7 @@ html[data-theme="light"] article.card.covp>.md{background:#0b1220}
 <div id="splash"><div><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><b>Xocial</b><small>تواصل . شارك . كن أنت</small></div></div>
 
 <header>
-  <div class="logo" id="logoBtn"><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><span>Xocial</span><em class="xprev">معاينة v90.37 · بيانات نموذجية</em></div>
+  <div class="logo" id="logoBtn"><svg viewBox="0 0 100 100" class="xl"><use href="#xlogo"/></svg><span>Xocial</span><em class="xprev">معاينة v90.38 · بيانات نموذجية</em></div>
   <div class="ic"><button id="plusBtn" hidden aria-label="منشور جديد"><svg class="si"><use href="#i-plus"/></svg></button><button id="sndBtn" hidden aria-label="الصوت"><svg class="si"><use href="#i-sound"/></svg></button>
     <button id="srchBtn" aria-label="بحث"><svg class="si"><use href="#i-search"/></svg></button>
     <button class="badge" id="msgBtn" aria-label="رسائل"><svg class="si"><use href="#i-send"/></svg><i hidden>0</i></button>
@@ -2897,7 +2901,7 @@ sb=DEMO?demoClient():supabase.createClient(SUPA_URL,SUPA_KEY);sb.auth.onAuthStat
  const u=session.user,md=u.user_metadata||{},PAL=['#6a4cff','#e91e63','#00a884','#ff9800','#2d88ff','#9c27b0'];
  me={id:u.id,name:String(md.full_name||md.name||(u.email||'مستخدم').split('@')[0]).slice(0,40),color:PAL[parseInt(u.id.slice(0,4),16)%6],joined:u.created_at||null};
  await sb.from('profiles').upsert({id:me.id,name:me.name,color:me.color,joined:me.joined||new Date().toISOString()});
- $('#login').hidden=true;if(DEMO){const w=$('#warn');w.hidden=false;w.innerHTML='وضع تجريبي محلي: بيانات وهمية على جهازك فقط، ومفيش اتصال <span style="white-space:nowrap">بـ Supabase</span>.<span class="xv9">معاينة v90.37</span>'}
+ $('#login').hidden=true;if(DEMO){const w=$('#warn');w.hidden=false;w.innerHTML='وضع تجريبي محلي: بيانات وهمية على جهازك فقط، ومفيش اتصال <span style="white-space:nowrap">بـ Supabase</span>.<span class="xv9">معاينة v90.38</span>'}
 async function vCompress(f){
   try{
     if(!f||!f.type||f.type.indexOf('video/')!==0)return f;
@@ -4651,7 +4655,7 @@ async function loadAll(){
  Object.values(D.gcm).forEach(c=>uids.add(c.uid));
  try{if(typeof need==='function')await need([...uids])}catch(e){}
  D.loaded=true;
- if(DEMO){await seed();await seedVideos();try{D.pages.pg1.cv='democv1';D.pages.pg2.cv='democv2'}catch(e){}}
+ if(DEMO){await seed();try{D.pages.pg1.cv='democv1';D.pages.pg2.cv='democv2'}catch(e){}}
 }
 async function seed(){
  if(Object.keys(D.pages).length||Object.keys(D.groups).length)return;
@@ -5266,7 +5270,7 @@ async function rlShow(){
   RL.t=Date.now();
  }
  if($('#v-reels').hidden)return;
- root.innerHTML=RL.items.length?RL.items.map(rlCard).join(''):'<div class="xr-empty">لسه مفيش ريلز.<br><small>انشر فيديو في صفحة أو جروب عام أو من حسابك (عام)، وهيظهر هنا.</small></div>';
+ root.innerHTML=RL.items.length?RL.items.map(rlCard).join(''):'<div class="xr-empty"><div class="xre-ic"><svg class="si"><use href="#i-film"/></svg></div><b>لسه مفيش ريلز</b><p>انشر فيديو من حسابك (عام) أو من صفحة أو جروب عام، وهيظهر هنا.</p></div>';
  root.scrollTop=0;if(RL.items.length)rlObserve(root);
  rlCmMount();
 }
