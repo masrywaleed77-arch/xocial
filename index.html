@@ -2419,6 +2419,7 @@ function plRevSync(){
     m.hidden=!ISADM;
   }catch(e){}
 }
+try{var _prm=document.getElementById('plRevMenu');if(_prm&&!_prm.onclick)_prm.onclick=plRevOpen;}catch(e){}
 function vreqMenuSync(){
  try{
   const m=document.getElementById('vreqMenu');if(!m)return;
