@@ -7624,19 +7624,32 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       };
     }catch(e){ box.textContent='تعذّر توليد الكود.'; }
   }
+  function _race(p, ms){
+    return Promise.race([ Promise.resolve(p), new Promise(function(res){ setTimeout(function(){ res({__timeout:true}) }, ms) }) ]);
+  }
+  function _loadFail(){
+    try{
+      var w=el('pgB'); if(!w) return;
+      w.innerHTML='<div class="card" style="color:var(--tx2);line-height:1.9">مش قادرين نجيب البيانات دلوقتي.'+
+        '<div style="margin-top:10px"><button class="pri" id="admRetryBtn">جرّب تاني</button></div></div>';
+      var b=document.getElementById('admRetryBtn'); if(b) b.onclick=function(){ loadAdmin(); };
+    }catch(e){}
+  }
   async function loadAdmin(){
     try{
       if(isDemo()){ AREV=(window.__PLMOCK_REVIEW||[]).slice(); paintAdmin(); return; }
       if(typeof sb==='undefined'||!sb||!sb.from){ loadAdmin._t=(loadAdmin._t||0)+1; if(loadAdmin._t<15) setTimeout(loadAdmin,600); return; }
       loadAdmin._t=0;
-      var r=await sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st,created_at').eq('st','pending').order('created_at',{ascending:true});
+      var r=await _race(sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st,created_at').eq('st','pending').order('created_at',{ascending:true}), 2500);
+      if(r&&r.__timeout){ if(admRetry('places',function(){loadAdmin()})) return; _loadFail(); return; }
       if(r&&r.error){ if(admRetry('places',function(){loadAdmin()})) return; }
       if(r&&!r.error) AREV=r.data||[];
-      var q=await sb.from('place_subs').select('id,name,cat,gov,plan,promo_until,st,created_at').eq('st','approved').order('created_at',{ascending:false}).limit(100);
+      var q=await _race(sb.from('place_subs').select('id,name,cat,gov,plan,promo_until,st,created_at').eq('st','approved').order('created_at',{ascending:false}).limit(100), 2500);
+      if(q&&q.__timeout){ if(admRetry('places',function(){loadAdmin()})) return; _loadFail(); return; }
       if(q&&!q.error) APD=q.data||[]; else { var q2=await sb.from('place_subs').select('id,name,cat,gov,st,created_at').eq('st','approved').order('created_at',{ascending:false}).limit(100); if(q2&&!q2.error) APD=q2.data||[]; }
       paintAdmin();
       admOk('places');
-    }catch(e){ if(admRetry('places',function(){loadAdmin()})) return; }
+    }catch(e){ if(admRetry('places',function(){loadAdmin()})) return; _loadFail(); }
   }
   function hookAdmin(){
     try{
