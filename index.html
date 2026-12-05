@@ -2391,7 +2391,7 @@ async function vreqLoad(){
   if(typeof sb==='undefined'||!sb||DEMO)return;
   const a=await sb.from('admins').select('uid');
   if(a&&!a.error&&a.data)a.data.forEach(x=>ADMINS.add(x.uid));
-  ISADM=ADMINS.has(me.id);
+  ISADM=ADMINS.has(me.id); try{plRevSync()}catch(e){}
   const r=await sb.from('vreq').select('*');
   if(r&&!r.error&&r.data)r.data.forEach(x=>{VREQ[x.id]=x});
   if(ISADM){const rp=await sb.from('reports').select('target_user,target_id,created_at,status');if(rp&&!rp.error&&rp.data)REPORTS=rp.data}
