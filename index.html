@@ -3216,7 +3216,6 @@ async function admUsersLoad(q){
  var w=document.getElementById('pgB');if(!w)return;
  q=(q||'').trim();
  if(typeof DEMO!=='undefined'&&DEMO){admUsersRender(admDemoUsers(q));return}
- if(window.__sbWait&&!(await window.__sbWait())){ w.innerHTML='<div class="card" style="color:var(--tx2)">مش قادرين نوصل للسيرفر. اسحب لتحديث الصفحة.</div>'; return; }
  w.innerHTML='<div class="card">جاري التحميل…</div>';
  try{
   var r=await sb.rpc('admin_search_users',{p_q:q});
@@ -3292,7 +3291,6 @@ async function admContentLoad(q,kind){
  var w=document.getElementById('pgB');if(!w)return;
  q=(q||'').trim();kind=kind||'all';
  if(typeof DEMO!=='undefined'&&DEMO){admContentRender(admDemoContent(q,kind));return}
- if(window.__sbWait&&!(await window.__sbWait())){ w.innerHTML='<div class="card" style="color:var(--tx2)">مش قادرين نوصل للسيرفر. اسحب لتحديث الصفحة.</div>'; return; }
  w.innerHTML='<div class="card">جاري التحميل…</div>';
  try{
   var r=await sb.rpc('admin_search_content',{p_q:q,p_kind:kind});
@@ -3357,7 +3355,6 @@ function modTime(ts){try{var d=(Date.now()-new Date(ts).getTime())/60000;if(d<60
 async function modLoad(){
   var w=document.getElementById('pgB');
   try{
-    if(window.__sbWait&&!(await window.__sbWait())){ w.innerHTML='<div class="card" style="color:var(--tx2)">مش قادرين نوصل للسيرفر. اسحب لتحديث الصفحة.</div>'; return; }
     if(!sb||typeof sb.rpc!=='function'){w.innerHTML='<div class="card">الإدارة مش متاحة دلوقتي.</div>';return}
     var r=await sb.rpc('admin_list_reports');
     if(r&&r.error){ if(admRetry('reports',function(){modLoad()})) return; w.innerHTML='<div class="card">الإدارة مش مفعّلة على السيرفر لسه.</div>';return}
@@ -7631,14 +7628,15 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
     try{
       if(isDemo()){ AREV=(window.__PLMOCK_REVIEW||[]).slice(); paintAdmin(); return; }
       if(typeof sb==='undefined'||!sb||!sb.from){ loadAdmin._t=(loadAdmin._t||0)+1; if(loadAdmin._t<15) setTimeout(loadAdmin,600); return; }
-      if(window.__sbWait&&!(await window.__sbWait())){ var _w=el('pgB'); if(_w) _w.innerHTML='<div class="card" style="color:var(--tx2)">مش قادرين نوصل للسيرفر. اسحب لتحديث الصفحة.</div>'; return; }
       loadAdmin._t=0;
       var r=await sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st,created_at').eq('st','pending').order('created_at',{ascending:true});
+      if(r&&r.error){ if(admRetry('places',function(){loadAdmin()})) return; }
       if(r&&!r.error) AREV=r.data||[];
       var q=await sb.from('place_subs').select('id,name,cat,gov,plan,promo_until,st,created_at').eq('st','approved').order('created_at',{ascending:false}).limit(100);
       if(q&&!q.error) APD=q.data||[]; else { var q2=await sb.from('place_subs').select('id,name,cat,gov,st,created_at').eq('st','approved').order('created_at',{ascending:false}).limit(100); if(q2&&!q2.error) APD=q2.data||[]; }
       paintAdmin();
-    }catch(e){}
+      admOk('places');
+    }catch(e){ if(admRetry('places',function(){loadAdmin()})) return; }
   }
   function hookAdmin(){
     try{
