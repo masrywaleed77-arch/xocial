@@ -7329,9 +7329,9 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
     try{
       if(!CURPL||String(CURPL).indexOf('ps_')!==0) return;
       var hero=document.querySelector('.pp-hname')||document.querySelector('#pg .pp-hname'); if(!hero) return;
-      if(hero.querySelector('.mvb')) return;
       var _pl=null; try{ (window.XPLACES||[]).forEach(function(x){ if(x.id===CURPL) _pl=x }); }catch(e){}
-      if(!_pl||!_pl.pr) return;
+      if(!_pl||!_pl.pr){ var _old=hero.querySelector('.mvb'); if(_old) _old.remove(); return; }
+      if(hero.querySelector('.mvb')) return;
       var b=document.createElement('span'); b.className='mvb'; b.textContent='متجر مميّز';
       hero.appendChild(b);
     }catch(e){}
