@@ -7375,12 +7375,40 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
         '<div class="mpstat"><span>مشاهدات <b>'+arN(p.views||0)+'</b></span><span>نقرات تليفون <b>'+arN(p.clicks||0)+'</b></span></div>'+
         '<div class="mpbtns"><button class="pri" data-mpe="'+E(p.id)+'">تعديل البيانات</button><button data-mpv="'+E(p.id)+'">معاينة</button></div>'+
       '</div>';
-    }).join('');
+    }).join('')+codeCardHtml();
     box.querySelectorAll('[data-mpe]').forEach(function(b){b.onclick=function(){editRow(b.getAttribute('data-mpe'))}});
+    var _cg=el('mpCodeGo'); if(_cg) _cg.onclick=redeemCode;
     box.querySelectorAll('[data-mpv]').forEach(function(b){b.onclick=function(){
       var id='ps_'+b.getAttribute('data-mpv');
       try{ if(typeof openPlace==='function') openPlace(id); }catch(e){}
     }});
+  }
+  function codeCardHtml(){
+    return '<div class="mpcard" id="mpCodeCard">'+
+      '<div class="t"><div style="min-width:0"><div class="nm">عندك كود تفعيل؟</div>'+
+      '<div class="sub">لو استلمت كود من الإدارة بعد ما حوّلت الاشتراك، اكتبه هنا والمكان هيتفعّل لوحده.</div></div></div>'+
+      '<div style="display:flex;gap:8px;margin-top:10px"><input id="mpCodeIn" class="srq" placeholder="XC-XXXX-XXXX" dir="ltr" maxlength="14" style="flex:1"><button class="pri" id="mpCodeGo">فعّل</button></div>'+
+      '<div id="mpCodeMsg" style="font-size:12.5px;margin-top:8px;line-height:1.8"></div></div>';
+  }
+  async function redeemCode(){
+    var inp=el('mpCodeIn'), msg=el('mpCodeMsg'); if(!inp||!msg) return;
+    var c=String(inp.value||'').trim().toUpperCase();
+    if(!c){ msg.textContent='اكتب الكود الأول.'; return; }
+    msg.textContent='بنتحقق من الكود…';
+    try{
+      if(isDemo()){ msg.innerHTML='<b style="color:#22c55e">تم التفعيل ✓</b> (وضع تجريبي)'; return; }
+      var r=await sb.rpc('redeem_place_code',{p_code:c});
+      if(r&&r.error){ msg.textContent='تعذّر التحقق دلوقتي. جرّب تاني.'; return; }
+      var d=r&&r.data;
+      if(d&&d.ok){
+        msg.innerHTML='<b style="color:#22c55e">تم التفعيل ✓</b> المكان بقى مدفوع لحد '+fmtD(d.promo_until);
+        inp.value='';
+        loadMine();
+        try{ mergeApproved(); if(typeof render==='function') render(); }catch(e){}
+      } else {
+        msg.textContent=(d&&d.msg)||'الكود مش صح.';
+      }
+    }catch(e){ msg.textContent='تعذّر التحقق دلوقتي.'; }
   }
   async function loadMine(){
     if(BUSY) return; BUSY=true;
@@ -7494,7 +7522,13 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
           '<select data-pdur="'+E(r.id)+'" class="srq" style="max-width:110px"><option value="30">٣٠ يوم</option><option value="90">٩٠ يوم</option><option value="365">سنة</option></select>'+
           '<button class="pri" data-ppay="'+E(r.id)+'">'+(isPaid?'جدّد':'فعّل الدفع')+'</button>'+
           (isPaid?'<button data-punpay="'+E(r.id)+'">شيل الدفع</button>':'')+
-        '</div></div>';
+        '</div>'+
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">'+
+          '<select data-pcdays="'+E(r.id)+'" class="srq" style="max-width:110px"><option value="30">٣٠ يوم</option><option value="90">٩٠ يوم</option><option value="365">سنة</option></select>'+
+          '<button data-pcode="'+E(r.id)+'">ولّد كود تفعيل</button>'+
+        '</div>'+
+        '<div id="pc-'+E(r.id)+'" style="font-size:12.5px;margin-top:8px;line-height:1.9"></div>'+
+        '</div>';
     }).join('');
     w.innerHTML='<div class="card"><b>المحتوى</b><div class="ntabs" style="padding:8px 0 0"><button>الكل</button><button>منشورات</button><button>تعليقات</button><button class="on" data-admk="places">أماكن</button></div></div>'+
       '<div class="card"><b>أماكن مستنية المراجعة</b><div style="font-size:12px;color:var(--tx2);margin-top:6px;line-height:1.7">كل مكان بيوافق عليه بيظهر في الدليل فورًا وعليه شارة «متجر موثّق».</div></div>'+
@@ -7503,6 +7537,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       (paidRows||'<div class="mpempty">مفيش أماكن منشورة لسه.</div>');
     w.querySelectorAll('[data-ppay]').forEach(function(b){b.onclick=function(){setPaid(b.getAttribute('data-ppay'),true)}});
     w.querySelectorAll('[data-punpay]').forEach(function(b){b.onclick=function(){setPaid(b.getAttribute('data-punpay'),false)}});
+    w.querySelectorAll('[data-pcode]').forEach(function(b){b.onclick=function(){genCode(b.getAttribute('data-pcode'))}});
     w.querySelectorAll('[data-pok]').forEach(function(b){b.onclick=function(){review(b.getAttribute('data-pok'),true)}});
     w.querySelectorAll('[data-prj]').forEach(function(b){b.onclick=function(){review(b.getAttribute('data-prj'),false)}});
   }
@@ -7548,6 +7583,31 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       await loadAdmin();
       try{ await mergeApproved(); if(typeof render==='function') render(); }catch(e){}
     }catch(e){ if(typeof toast==='function') toast('تعذّر الحفظ'); }
+  }
+  function fmtD(x){ try{ return new Date(x).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}) }catch(e){ return '' } }
+  async function genCode(id){
+    var sel=document.querySelector('[data-pcdays="'+id+'"]');
+    var days=sel?+sel.value:30;
+    var box=document.getElementById('pc-'+id); if(!box) return;
+    box.textContent='بنولّد الكود…';
+    try{
+      if(isDemo()){ box.innerHTML='<b dir="ltr">XC-DEMO-0001</b> · وضع تجريبي'; return; }
+      var r=await sb.rpc('admin_new_place_code',{p_place:String(id),p_days:days});
+      if(r&&r.error){ box.textContent='تعذّر توليد الكود: '+((r.error&&r.error.message)||''); return; }
+      var d=r&&r.data; if(!d||!d.ok){ box.textContent=(d&&d.msg)||'تعذّر توليد الكود.'; return; }
+      var nm=''; for(var i=0;i<APD.length;i++) if(String(APD[i].id)===String(id)) nm=APD[i].name||'';
+      box.innerHTML='<div style="border:1px dashed #5eead4;border-radius:10px;padding:8px;display:flex;justify-content:space-between;align-items:center;gap:8px">'+
+        '<b style="font-size:16px;letter-spacing:1px;font-family:monospace" dir="ltr">'+E(d.code)+'</b>'+
+        '<button data-pcopy="'+E(d.code)+'">نسخ</button></div>'+
+        '<div style="color:var(--tx2);margin-top:6px">لـ '+E(nm)+' · '+arN(days)+' يوم · الكود نفسه ينتهي '+fmtD(d.code_expires_at)+'</div>'+
+        '<button class="pri" style="margin-top:8px" data-pwa="'+E(d.code)+''+E(nm)+''+E(days)+'">ابعته واتساب</button>';
+      var cp=box.querySelector('[data-pcopy]'); if(cp) cp.onclick=function(){ try{ navigator.clipboard.writeText(cp.getAttribute('data-pcopy')); if(typeof toast==='function') toast('اتنسخ ✓') }catch(e){} };
+      var wb=box.querySelector('[data-pwa]'); if(wb) wb.onclick=function(){
+        var q=wb.getAttribute('data-pwa').split('');
+        var txt='كود تفعيل مكانك «'+q[1]+'» على Xocial: '+q[0]+'\nالمدة: '+q[2]+' يوم.\nافتح التطبيق → مكاني → «عندك كود تفعيل؟» واكتب الكود.';
+        window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+      };
+    }catch(e){ box.textContent='تعذّر توليد الكود.'; }
   }
   async function loadAdmin(){
     try{
