@@ -3216,12 +3216,16 @@ async function admUsersLoad(q){
  var w=document.getElementById('pgB');if(!w)return;
  q=(q||'').trim();
  if(typeof DEMO!=='undefined'&&DEMO){admUsersRender(admDemoUsers(q));return}
+ var pgv=(typeof PG==='undefined')?null:PG, again=function(){ __ADMRT.users=0; admUsersLoad(q) };
  w.innerHTML='<div class="card">جاري التحميل…</div>';
+ var slow=setTimeout(function(){ if((typeof PG==='undefined'?null:PG)===pgv) _slowNote(again) },3500);
  try{
   var r=await sb.rpc('admin_search_users',{p_q:q});
-  if(r&&r.error){ if(admRetry('users',function(){admUsersLoad(q)})) return; w.innerHTML='<div class="card" style="color:var(--tx2)">الإدارة مش مفعّلة على السيرفر لسه.</div>';return}
-  admUsersRender(r.data||[]);
- }catch(e){w.innerHTML='<div class="card" style="color:var(--tx2)">حصلت مشكلة في التحميل.</div>'}
+  clearTimeout(slow);
+  if((typeof PG==='undefined'?null:PG)!==pgv) return;
+  if(r&&r.error){ if(admRetry('users',again)) return; w.innerHTML='<div class="card" style="color:var(--tx2)">الإدارة مش مفعّلة على السيرفر لسه.</div>';return}
+  admUsersRender(r.data||[]); admOk('users');
+ }catch(e){ clearTimeout(slow); if((typeof PG==='undefined'?null:PG)!==pgv) return; if(admRetry('users',again)) return; w.innerHTML='<div class="card" style="color:var(--tx2)">حصلت مشكلة في التحميل.</div>' }
 }
 function admReason(uid,cb){
  var o=document.createElement('div');o.className='rpov';o.id='admRv';
@@ -3287,16 +3291,29 @@ function admRetry(name,fn){
   return true;
 }
 function admOk(name){ __ADMRT[name]=0; }
+function _slowNote(fn){
+  try{
+    var w=document.getElementById('pgB'); if(!w) return;
+    if(!/جاري التحميل/.test(w.textContent)) return;
+    w.innerHTML='<div class="card" style="color:var(--tx2);line-height:1.9">التحميل بياخد وقت أطول من العادي…<div style="margin-top:10px"><button class="pri" id="admRetryBtn">جرّب تاني</button></div></div>';
+    var b=document.getElementById('admRetryBtn'); if(b) b.onclick=function(){ if(typeof fn==='function') fn(); };
+  }catch(e){}
+}
+try{ window.__slowNote=_slowNote; }catch(e){}
 async function admContentLoad(q,kind){
  var w=document.getElementById('pgB');if(!w)return;
  q=(q||'').trim();kind=kind||'all';
  if(typeof DEMO!=='undefined'&&DEMO){admContentRender(admDemoContent(q,kind));return}
+ var pgv=(typeof PG==='undefined')?null:PG, again=function(){ __ADMRT.content=0; admContentLoad(q,kind) };
  w.innerHTML='<div class="card">جاري التحميل…</div>';
+ var slow=setTimeout(function(){ if((typeof PG==='undefined'?null:PG)===pgv) _slowNote(again) },3500);
  try{
   var r=await sb.rpc('admin_search_content',{p_q:q,p_kind:kind});
-  if(r&&r.error){ if(admRetry('content',function(){admContentLoad(q,kind)})) return; w.innerHTML='<div class="card" style="color:var(--tx2)">البحث مش مفعّل على السيرفر لسه.</div>';return}
-  admContentRender(r.data||[]);
- }catch(e){w.innerHTML='<div class="card" style="color:var(--tx2)">حصلت مشكلة في التحميل.</div>'}
+  clearTimeout(slow);
+  if((typeof PG==='undefined'?null:PG)!==pgv) return;
+  if(r&&r.error){ if(admRetry('content',again)) return; w.innerHTML='<div class="card" style="color:var(--tx2)">البحث مش مفعّل على السيرفر لسه.</div>';return}
+  admContentRender(r.data||[]); admOk('content');
+ }catch(e){ clearTimeout(slow); if((typeof PG==='undefined'?null:PG)!==pgv) return; if(admRetry('content',again)) return; w.innerHTML='<div class="card" style="color:var(--tx2)">حصلت مشكلة في التحميل.</div>' }
 }
 function admConfirm(t,s2,y,fn){
  var o=document.createElement('div');o.className='rpov';o.id='admCf';
@@ -3356,10 +3373,14 @@ async function modLoad(){
   var w=document.getElementById('pgB');
   try{
     if(!sb||typeof sb.rpc!=='function'){w.innerHTML='<div class="card">الإدارة مش متاحة دلوقتي.</div>';return}
+    var pgv=(typeof PG==='undefined')?null:PG, again=function(){ __ADMRT.reports=0; modLoad() };
+    var slow=setTimeout(function(){ if((typeof PG==='undefined'?null:PG)===pgv) _slowNote(again) },3500);
     var r=await sb.rpc('admin_list_reports');
-    if(r&&r.error){ if(admRetry('reports',function(){modLoad()})) return; w.innerHTML='<div class="card">الإدارة مش مفعّلة على السيرفر لسه.</div>';return}
-    window.__MODDATA=r.data||[];modRender();
-  }catch(e){w.innerHTML='<div class="card">حصلت مشكلة في التحميل.</div>'}
+    clearTimeout(slow);
+    if((typeof PG==='undefined'?null:PG)!==pgv) return;
+    if(r&&r.error){ if(admRetry('reports',again)) return; w.innerHTML='<div class="card">الإدارة مش مفعّلة على السيرفر لسه.</div>';return}
+    window.__MODDATA=r.data||[];modRender();admOk('reports');
+  }catch(e){ if(admRetry('reports',function(){ __ADMRT.reports=0; modLoad() })) return; w.innerHTML='<div class="card">حصلت مشكلة في التحميل.</div>' }
 }
 function modRender(){
   var w=document.getElementById('pgB');if(!w)return;
@@ -7640,12 +7661,14 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       if(isDemo()){ AREV=(window.__PLMOCK_REVIEW||[]).slice(); paintAdmin(); return; }
       if(typeof sb==='undefined'||!sb||!sb.from){ loadAdmin._t=(loadAdmin._t||0)+1; if(loadAdmin._t<15) setTimeout(loadAdmin,600); return; }
       loadAdmin._t=0;
-      var r=await _race(sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st,created_at').eq('st','pending').order('created_at',{ascending:true}), 2500);
-      if(r&&r.__timeout){ if(admRetry('places',function(){loadAdmin()})) return; _loadFail(); return; }
-      if(r&&r.error){ if(admRetry('places',function(){loadAdmin()})) return; }
+      var p1=sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st,created_at').eq('st','pending').order('created_at',{ascending:true});
+      var r=await _race(p1, 2500);
+      if(r&&r.__timeout){ try{ (window.__slowNote||function(){})(function(){ loadAdmin() }) }catch(e){} r=await p1; }
+      if(r&&r.error){ if(admRetry('places',function(){loadAdmin()})) return; _loadFail(); return; }
       if(r&&!r.error) AREV=r.data||[];
-      var q=await _race(sb.from('place_subs').select('id,name,cat,gov,plan,promo_until,st,created_at').eq('st','approved').order('created_at',{ascending:false}).limit(100), 2500);
-      if(q&&q.__timeout){ if(admRetry('places',function(){loadAdmin()})) return; _loadFail(); return; }
+      var p2=sb.from('place_subs').select('id,name,cat,gov,plan,promo_until,st,created_at').eq('st','approved').order('created_at',{ascending:false}).limit(100);
+      var q=await _race(p2, 2500);
+      if(q&&q.__timeout){ try{ (window.__slowNote||function(){})(function(){ loadAdmin() }) }catch(e){} q=await p2; }
       if(q&&!q.error) APD=q.data||[]; else { var q2=await sb.from('place_subs').select('id,name,cat,gov,st,created_at').eq('st','approved').order('created_at',{ascending:false}).limit(100); if(q2&&!q2.error) APD=q2.data||[]; }
       paintAdmin();
       admOk('places');
