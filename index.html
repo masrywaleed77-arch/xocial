@@ -2404,18 +2404,19 @@ async function vreqLoad(){
   vreqPaint();
  }catch(e){}
 }
+function plRevOpen(){
+  try{
+    window.ADMK='places';
+    if(typeof openPg==='function'){ openPg('مراجعة الأماكن','content'); }
+    else if(typeof loadAdmin==='function'){ loadAdmin(); }
+  }catch(e){}
+  try{ closeAll(); }catch(e){}
+}
 function plRevSync(){
   try{
     var m=document.getElementById('plRevMenu'); if(!m) return;
+    m.onclick=plRevOpen;
     m.hidden=!ISADM;
-    m.onclick=function(){
-      try{
-        window.ADMK='places';
-        if(typeof openPg==='function'){ openPg('مراجعة الأماكن','content'); }
-        else if(typeof loadAdmin==='function'){ loadAdmin(); }
-      }catch(e){}
-      try{ closeAll(); }catch(e){}
-    };
   }catch(e){}
 }
 function vreqMenuSync(){
@@ -4920,7 +4921,7 @@ window.XV=xvOpen; /* للاختبار */
   /* مركز المدينة — كفر صقر، محافظة الشرقية */
   var AREA={name:'محافظة الشرقية'};
   var CITIES=[{k:'ks',t:'كفر صقر'},{k:'zag',t:'الزقازيق'},{k:'mq',t:'منيا القمح'},{k:'bil',t:'بلبيس'},{k:'ram',t:'العاشر من رمضان'},{k:'faq',t:'فاقوس'},{k:'abk',t:'أبو كبير'},{k:'hah',t:'ههيا'},{k:'dn',t:'ديرب نجم'},{k:'hus',t:'الحسينية'},{k:'ah',t:'أبو حماد'},{k:'ibr',t:'الإبراهيمية'},{k:'os',t:'أولاد صقر'},{k:'msh',t:'مشتول السوق'}];
-  var GOVS=[{k:'cai',t:'القاهرة'},{k:'giz',t:'الجيزة'},{k:'alx',t:'الإسكندرية'},{k:'red',t:'البحر الأحمر'},{k:'ssi',t:'جنوب سيناء'},{k:'dak',t:'الدقهلية'},{k:'shr',t:'الشرقية'},{k:'asw',t:'أسوان'},{k:'qal',t:'القليوبية'},{k:'lux',t:'الأقصر'},{k:'soh',t:'سوهاج'},{k:'mat',t:'مطروح'},{k:'beh',t:'البحيرة'},{k:'asy',t:'أسيوط'},{k:'dam',t:'دمياط'},{k:'gha',t:'الغربية'},{k:'min',t:'المنيا'},{k:'suz',t:'السويس'},{k:'mon',t:'المنوفية'},{k:'qen',t:'قنا'},{k:'bns',t:'بني سويف'},{k:'wad',t:'الوادي الجديد'},{k:'pts',t:'بورسعيد'},{k:'kfs',t:'كفر الشيخ'},{k:'fay',t:'الفيوم'},{k:'ism',t:'الإسماعيلية'},{k:'nsi',t:'شمال سيناء'}];var GOVN={};GOVS.forEach(function(g){GOVN[g.k]=g.t});var SHC={};CITIES.forEach(function(c){SHC[c.k]=1});var cityOf=function(k){for(var i=0;i<CITIES.length;i++)if(CITIES[i].k===k)return CITIES[i];if(GOVN[k])return {k:k,t:GOVN[k]};return {k:k,t:'الشرقية'}};var DIRV='v102-40d71c4f';var CURVER='';try{CURVER=localStorage.getItem('xdirVer')||''}catch(e){}
+  var GOVS=[{k:'cai',t:'القاهرة'},{k:'giz',t:'الجيزة'},{k:'alx',t:'الإسكندرية'},{k:'red',t:'البحر الأحمر'},{k:'ssi',t:'جنوب سيناء'},{k:'dak',t:'الدقهلية'},{k:'shr',t:'الشرقية'},{k:'asw',t:'أسوان'},{k:'qal',t:'القليوبية'},{k:'lux',t:'الأقصر'},{k:'soh',t:'سوهاج'},{k:'mat',t:'مطروح'},{k:'beh',t:'البحيرة'},{k:'asy',t:'أسيوط'},{k:'dam',t:'دمياط'},{k:'gha',t:'الغربية'},{k:'min',t:'المنيا'},{k:'suz',t:'السويس'},{k:'mon',t:'المنوفية'},{k:'qen',t:'قنا'},{k:'bns',t:'بني سويف'},{k:'wad',t:'الوادي الجديد'},{k:'pts',t:'بورسعيد'},{k:'kfs',t:'كفر الشيخ'},{k:'fay',t:'الفيوم'},{k:'ism',t:'الإسماعيلية'},{k:'nsi',t:'شمال سيناء'}];var GOVN={};GOVS.forEach(function(g){GOVN[g.k]=g.t});var GOVBYT={};GOVS.forEach(function(g){GOVBYT[norm(g.t)]=g.k});var govCode=function(t){var n=norm(t).replace(/^محافظه/,'').trim();if(!n)return '';if(GOVN[n])return n;if(GOVBYT[n])return GOVBYT[n];for(var k in GOVBYT){if(n.indexOf(k)>=0)return GOVBYT[k]}return ''};var SHC={};CITIES.forEach(function(c){SHC[c.k]=1});var cityOf=function(k){for(var i=0;i<CITIES.length;i++)if(CITIES[i].k===k)return CITIES[i];if(GOVN[k])return {k:k,t:GOVN[k]};var _t=String(k==null?'':k).trim();return {k:k,t:(_t&&_t!=='all'&&_t!=='shr'&&!/^[a-z]{2,3}$/i.test(_t))?_t:'الشرقية'}};var DIRV='v102-40d71c4f';var CURVER='';try{CURVER=localStorage.getItem('xdirVer')||''}catch(e){}
 var DIRCACHE='xdir-'+(CURVER||DIRV);var __ds={net:0,cache:0,mem:0};var MEMMAP={};
 function cacheOpen(n){try{return ('caches' in window)?caches.open(n||DIRCACHE):null}catch(e){return null}}
 function execTxt(t){var s=document.createElement('script');s.text=t;document.head.appendChild(s)}
@@ -5126,7 +5127,7 @@ function tagLabel(tg,c){
     var d=placePage(),c=catOf(p.k),src=SRC[p.s]||null;if(p.u)src=null;else if(p.su&&src&&/^https:\/\//.test(p.su))src={n:src.n,u:p.su};
     var tel=p.ph?(/^19\d{3}$/.test(p.ph)?'tel:'+p.ph:'tel:+2'+p.ph.replace(/^0?/,'0')):null;
     var wn=p.wa||p.ph;var wa=wn&&/^0?1\d{9}$/.test(wn)?'https://wa.me/2'+wn.replace(/^0?/,'0')+'?text='+encodeURIComponent('السلام عليكم، وصلت ليكم من Xocial بخصوص '+p.n):null;
-    var ct=cityOf(p.c).t;var nav='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n+' '+ct+' الشرقية');
+    var ct=cityOf(p.c).t;var nav='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.n+' '+ct+' مصر');
     d.innerHTML=
       '<div class="pp-scroll">'+
         '<div class="pp-hero" style="--c:'+c.c+'"><span class="ppmono">'+E(mono(p))+'</span>'+
@@ -5135,10 +5136,10 @@ function tagLabel(tg,c){
         '</div>'+
         '<div class="pp-body">'+
           '<div class="pp-stats">'+
-            '<span class="pp-pill"><svg class="si"><use href="#i-compass"/></svg>'+E(ct)+'، الشرقية</span>'+
+            '<span class="pp-pill"><svg class="si"><use href="#i-compass"/></svg>'+E(ct)+'</span>'+
             '<span class="pp-pill">التقييم مش متاح</span>'+vreqBoxHtml('pl',p.id)+
           '</div>'+
-          '<div class="pp-row"><svg class="si"><use href="#i-compass"/></svg><div><b>العنوان</b><small>'+(p.ad?E(p.ad)+'، '+E(ct)+'، الشرقية':'مش متاح في الدليل — تأكد قبل ما تروح')+'</small></div></div>'+
+          '<div class="pp-row"><svg class="si"><use href="#i-compass"/></svg><div><b>العنوان</b><small>'+(p.ad?E(p.ad)+'، '+E(ct):'مش متاح في الدليل — تأكد قبل ما تروح')+'</small></div></div>'+
           '<div class="pp-row"><svg class="si"><use href="#i-phone"/></svg><div><b>التليفون</b><small dir="ltr">'+(p.ph?E(p.ph):'مش متاح')+'</small></div></div>'+
           '<div class="pp-row"><svg class="si"><use href="#i-clock"/></svg><div><b>المواعيد</b><small>'+(p.hr?E(p.hr):'مش متاحة في الدليل')+'</small></div></div>'+(p.ds?'<div class="pp-row"><svg class="si"><use href="#i-globe"/></svg><div><b>نبذة</b><small>'+E(p.ds)+'</small></div></div>':'')+(p.im&&p.im.length?'<div class="pp-photos">'+p.im.map(function(u){return '<img alt="" src="'+E(u)+'">'}).join('')+'</div>':'')+(p.u?'<div class="pp-pendbox">المكان ده اتضاف من صاحبه وبانتظار المراجعة. مش ظاهر للناس لحد ما يتراجع.</div>':'')+
           '<div id="ppRev"></div>'+(src?'<div class="pp-row pp-src"><svg class="si"><use href="#i-globe"/></svg><div><b>المصدر</b><small><a href="'+E(src.u)+'" target="_blank" rel="noopener nofollow">'+E(src.n)+'</a> — البيانات من دليل عام ومحتاجة تأكيد ميداني.</small></div></div>':'')+
@@ -7290,14 +7291,14 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       window.XPLACES=window.XPLACES||[];
       for(var i=0;i<window.XPLACES.length;i++) if(window.XPLACES[i].id===id){
         var _e=window.XPLACES[i],_pu0=r.promo_until?Date.parse(r.promo_until):0,_pp0=String(r.plan||'free');
-        _e.n=r.name;_e.k=r.cat;_e.c=r.gov;_e.ad=r.addr;_e.ph=r.phone;_e.wa=r.wa;_e.hr=r.hours;_e.ds=r.about;_e.im=(r.photos||[]);
+        _e.n=r.name;_e.k=r.cat;_e.c=(govCode(r.gov)||r.gov);_e.ad=r.addr;_e.ph=r.phone;_e.wa=r.wa;_e.hr=r.hours;_e.ds=r.about;_e.im=(r.photos||[]);
         _e.pl=_pp0;_e.pr=((_pp0==='pro'||_pp0==='premium')&&(!_pu0||_pu0>Date.now()))?1:0;
         try{ if(_e.pr) VFY.add('pl:'+id); else VFY.delete('pl:'+id); }catch(x){}
         return;
       }
       var _pu=r.promo_until?Date.parse(r.promo_until):0,_pp=String(r.plan||'free');
       var _paid=(_pp==='pro'||_pp==='premium')&&(!_pu||_pu>Date.now());
-      window.XPLACES.push({id:id,n:r.name,k:r.cat,c:r.gov,ad:r.addr,ph:r.phone,wa:r.wa,hr:r.hours,ds:r.about,im:(r.photos||[]),u:0,merchant:1,pl:_pp,pr:_paid?1:0});
+      window.XPLACES.push({id:id,n:r.name,k:r.cat,c:(govCode(r.gov)||r.gov),ad:r.addr,ph:r.phone,wa:r.wa,hr:r.hours,ds:r.about,im:(r.photos||[]),u:0,merchant:1,pl:_pp,pr:_paid?1:0});
       if(_paid){ try{ VFY.add('pl:'+id); }catch(e){} }
     }catch(e){}
   }
