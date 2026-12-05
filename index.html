@@ -2417,6 +2417,7 @@ function plRevSync(){
     var m=document.getElementById('plRevMenu'); if(!m) return;
     m.onclick=plRevOpen;
     m.hidden=!ISADM;
+    try{ var _pg=document.getElementById('pg'); if(_pg&&!_pg.hidden&&window.ADMK==='places'){ loadAdmin(); } }catch(e){}
   }catch(e){}
 }
 try{var _prm=document.getElementById('plRevMenu');if(_prm&&!_prm.onclick)_prm.onclick=plRevOpen;}catch(e){}
@@ -7551,7 +7552,8 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   async function loadAdmin(){
     try{
       if(isDemo()){ AREV=(window.__PLMOCK_REVIEW||[]).slice(); paintAdmin(); return; }
-      if(typeof sb==='undefined'||!sb||!sb.from) return;
+      if(typeof sb==='undefined'||!sb||!sb.from){ loadAdmin._t=(loadAdmin._t||0)+1; if(loadAdmin._t<15) setTimeout(loadAdmin,600); return; }
+      loadAdmin._t=0;
       var r=await sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st,created_at').eq('st','pending').order('created_at',{ascending:true});
       if(r&&!r.error) AREV=r.data||[];
       var q=await sb.from('place_subs').select('id,name,cat,gov,plan,promo_until,st,created_at').eq('st','approved').order('created_at',{ascending:false}).limit(100);
