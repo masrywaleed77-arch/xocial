@@ -2179,6 +2179,7 @@ html[data-theme="light"] article.card.covp>.md{background:#0b1220}
   <button class="mi" id="theme"><em><svg class="si s20"><use href="#i-moon"/></svg></em>الوضع الليلي (النهاري قريبًا)</button>
   <button class="mi" id="setBtn"><em><svg class="si s20"><use href="#i-gear"/></svg></em>الإعدادات</button>
   <button class="mi" id="vreqMenu" hidden><em><svg class="si s20"><use href="#i-check"/></svg></em>طلبات التوثيق<span id="vreqN" class="pgnum"></span></button>
+  <button class="mi" id="plRevMenu" hidden><em><svg class="si s20"><use href="#i-flag"/></svg></em>مراجعة الأماكن</button>
   <button class="mi" id="inviteBtn"><em><svg class="si s20"><use href="#i-mega"/></svg></em>ادعُ أصدقاءك</button>
   <button class="btn g" id="logout">تسجيل الخروج</button>
 </aside>
@@ -2396,6 +2397,20 @@ async function vreqLoad(){
   if(ISADM){const rp=await sb.from('reports').select('target_user,target_id,created_at,status');if(rp&&!rp.error&&rp.data)REPORTS=rp.data}
   vreqPaint();
  }catch(e){}
+}
+function plRevSync(){
+  try{
+    var m=document.getElementById('plRevMenu'); if(!m) return;
+    m.hidden=!ISADM;
+    m.onclick=function(){
+      try{
+        window.ADMK='places';
+        if(typeof openPg==='function'){ openPg('مراجعة الأماكن','content'); }
+        else if(typeof loadAdmin==='function'){ loadAdmin(); }
+      }catch(e){}
+      try{ closeAll(); }catch(e){}
+    };
+  }catch(e){}
 }
 function vreqMenuSync(){
  try{
@@ -7212,7 +7227,8 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       if(!pid) return;
       if(isDemo()){ window.__PLHITS=(window.__PLHITS||0)+1; return; }
       if(typeof sb==='undefined'||!sb||!sb.rpc) return;
-      sb.rpc('place_hit',{p_id:String(pid).replace(/^ps_/,''),p_kind:kind});
+      var vis=null; try{ vis=localStorage.getItem('xs_vis'); if(!vis){ vis='v'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('xs_vis',vis); } }catch(e){}
+      sb.rpc('place_hit',{p_id:String(pid).replace(/^ps_/,''),p_kind:kind,p_vis:vis});
     }catch(e){}
   }
   function injectPill(){
@@ -7369,7 +7385,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       if(ok){
         try{
           var vid='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-          await sb.from('vreq').insert({id:vid,target:'pl:ps_'+id,kind:'pl',uid:me.id,st:'pending',ts:Date.now()});
+          await sb.from('vreq').insert({id:vid,target:'pl:ps_'+id,kind:'pl',uid:me.id,st:'pending'});
           await sb.from('vreq').update({st:'approved'}).eq('id',vid);
         }catch(e){}
       }
