@@ -1000,6 +1000,8 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 .dirrange{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:7px}
 .dirrange input[type=range]{flex:1 1 auto;min-width:0;width:100%;accent-color:var(--bl);height:22px;margin:0}
 .dirrange b{font-size:11.5px;color:var(--tx2);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dircredit{display:block;width:100%;margin:14px 0 6px;padding:10px 12px;background:transparent;border:1px dashed var(--line,#243044);border-radius:12px;color:var(--tx2,#94a3b8);font:inherit;font-size:11.5px;line-height:1.7;text-align:center;cursor:pointer}
+.dircredit:hover{color:var(--tx,#e5e7eb)}
 .dircount{padding:10px 14px 0;font-size:11.5px;color:var(--tx2);font-weight:600}
 
 .dirlist{display:grid;gap:11px;padding:11px 14px 0;grid-template-columns:repeat(auto-fill,minmax(min(157px,100%),1fr));max-width:100%;box-sizing:border-box}
@@ -4694,7 +4696,20 @@ window.XV=xvOpen; /* للاختبار */
   /* مركز المدينة — كفر صقر، محافظة الشرقية */
   var AREA={name:'محافظة الشرقية'};
   var CITIES=[{k:'ks',t:'كفر صقر'},{k:'zag',t:'الزقازيق'},{k:'mq',t:'منيا القمح'},{k:'bil',t:'بلبيس'},{k:'ram',t:'العاشر من رمضان'},{k:'faq',t:'فاقوس'},{k:'abk',t:'أبو كبير'},{k:'hah',t:'ههيا'},{k:'dn',t:'ديرب نجم'},{k:'hus',t:'الحسينية'},{k:'ah',t:'أبو حماد'},{k:'ibr',t:'الإبراهيمية'},{k:'os',t:'أولاد صقر'},{k:'msh',t:'مشتول السوق'}];
-  var GOVS=[{k:'cai',t:'القاهرة'},{k:'giz',t:'الجيزة'},{k:'alx',t:'الإسكندرية'},{k:'red',t:'البحر الأحمر'},{k:'ssi',t:'جنوب سيناء'},{k:'dak',t:'الدقهلية'},{k:'shr',t:'الشرقية'},{k:'asw',t:'أسوان'},{k:'qal',t:'القليوبية'},{k:'lux',t:'الأقصر'},{k:'soh',t:'سوهاج'},{k:'mat',t:'مطروح'},{k:'beh',t:'البحيرة'},{k:'asy',t:'أسيوط'},{k:'dam',t:'دمياط'},{k:'gha',t:'الغربية'},{k:'min',t:'المنيا'},{k:'suz',t:'السويس'},{k:'mon',t:'المنوفية'},{k:'qen',t:'قنا'},{k:'bns',t:'بني سويف'},{k:'wad',t:'الوادي الجديد'},{k:'pts',t:'بورسعيد'},{k:'kfs',t:'كفر الشيخ'},{k:'fay',t:'الفيوم'},{k:'ism',t:'الإسماعيلية'},{k:'nsi',t:'شمال سيناء'}];var GOVN={};GOVS.forEach(function(g){GOVN[g.k]=g.t});var SHC={};CITIES.forEach(function(c){SHC[c.k]=1});var cityOf=function(k){for(var i=0;i<CITIES.length;i++)if(CITIES[i].k===k)return CITIES[i];if(GOVN[k])return {k:k,t:GOVN[k]};return {k:k,t:'الشرقية'}};function loadPart(code,n){window.XDIR_EG=window.XDIR_EG||{};var k='_p_'+code+'_'+n;if(window.XDIR_EG[k])return;window.XDIR_EG[k]=1;var s=document.createElement('script');s.src='dir-eg-'+code+'-'+n+'.js';s.async=true;s.onload=function(){mergeGov(code);render();loadPart(code,n+1)};s.onerror=function(){};document.head.appendChild(s)}function mergeGov(code){var rows=(window.XDIR_EG||{})[code]||[];var seen={};PLACES.forEach(function(p){seen[p.id]=1});var add=0;rows.forEach(function(p){if(!seen[p.id]){PLACES.push(p);seen[p.id]=1;add++}});return add}function mergeLegacy(){var arr=[].concat(window.XDIR1||[],window.XDIR2||[]);if(!arr.length)return 0;var seen={};PLACES.forEach(function(p){seen[p.id]=1});var add=0;arr.forEach(function(p){if(p&&p.id&&!seen[p.id]){PLACES.push(p);seen[p.id]=1;add++}});return add}function loadLegacy(f){window.XDIR_EG=window.XDIR_EG||{};var k='_lg_'+f;if(window.XDIR_EG[k])return;window.XDIR_EG[k]=1;var s=document.createElement('script');s.src=f;s.async=true;s.onload=function(){mergeLegacy();try{render()}catch(e){}};s.onerror=function(){window.XDIR_EG[k]=0};document.head.appendChild(s)}function ensureLegacy(){var a=mergeLegacy();if(!(window.XDIR1||[]).length)loadLegacy('dir-data1.js');if(!(window.XDIR2||[]).length)loadLegacy('dir-data2.js');return a}function loadGov(code){window.XDIR_EG=window.XDIR_EG||{};if((window.XDIR_EG[code]||[]).length)return;if(window.XDIR_EG['_l_'+code])return;window.XDIR_EG['_l_'+code]=1;var s=document.createElement('script');s.src='dir-eg-'+code+'.js';s.async=true;s.onload=function(){mergeGov(code);render();loadPart(code,1)};s.onerror=function(){window.XDIR_EG['_l_'+code]=0;try{toast('مش قادرين نحمّل بيانات المحافظة، جرب تاني')}catch(e){}};document.head.appendChild(s)}
+  var GOVS=[{k:'cai',t:'القاهرة'},{k:'giz',t:'الجيزة'},{k:'alx',t:'الإسكندرية'},{k:'red',t:'البحر الأحمر'},{k:'ssi',t:'جنوب سيناء'},{k:'dak',t:'الدقهلية'},{k:'shr',t:'الشرقية'},{k:'asw',t:'أسوان'},{k:'qal',t:'القليوبية'},{k:'lux',t:'الأقصر'},{k:'soh',t:'سوهاج'},{k:'mat',t:'مطروح'},{k:'beh',t:'البحيرة'},{k:'asy',t:'أسيوط'},{k:'dam',t:'دمياط'},{k:'gha',t:'الغربية'},{k:'min',t:'المنيا'},{k:'suz',t:'السويس'},{k:'mon',t:'المنوفية'},{k:'qen',t:'قنا'},{k:'bns',t:'بني سويف'},{k:'wad',t:'الوادي الجديد'},{k:'pts',t:'بورسعيد'},{k:'kfs',t:'كفر الشيخ'},{k:'fay',t:'الفيوم'},{k:'ism',t:'الإسماعيلية'},{k:'nsi',t:'شمال سيناء'}];var GOVN={};GOVS.forEach(function(g){GOVN[g.k]=g.t});var SHC={};CITIES.forEach(function(c){SHC[c.k]=1});var cityOf=function(k){for(var i=0;i<CITIES.length;i++)if(CITIES[i].k===k)return CITIES[i];if(GOVN[k])return {k:k,t:GOVN[k]};return {k:k,t:'الشرقية'}};var DIRV='v102-40d71c4f';var CURVER='';try{CURVER=localStorage.getItem('xdirVer')||''}catch(e){}
+var DIRCACHE='xdir-'+(CURVER||DIRV);var __ds={net:0,cache:0,mem:0};var MEMMAP={};
+function cacheOpen(n){try{return ('caches' in window)?caches.open(n||DIRCACHE):null}catch(e){return null}}
+function execTxt(t){var s=document.createElement('script');s.text=t;document.head.appendChild(s)}
+function storeIn(c,src,t){try{if(c)c.put(src,new Response(t,{headers:{'Content-Type':'application/javascript; charset=utf-8'}}))}catch(e){}}
+function loadScriptText(src,cb,fail){if(MEMMAP[src]!==undefined){__ds.mem++;execTxt(MEMMAP[src]);cb&&cb();return}
+function fromNet(){fetch(src,{cache:'no-store'}).then(function(r){if(!r.ok){var co0=cacheOpen();if(co0&&co0.then)co0.then(function(c){try{if(c)c.put(src,new Response('',{status:404}))}catch(e){}});throw 0}return r.text()}).then(function(t){__ds.net++;MEMMAP[src]=t;execTxt(t);var co=cacheOpen();if(co&&co.then)co.then(function(c){storeIn(c,src,t)});cb&&cb()}).catch(function(){fail&&fail()})}
+var co=cacheOpen();if(co&&co.then){co.then(function(c){return c.match(src)}).then(function(m){if(m){if(!m.ok){__ds.cache++;fail&&fail();return}__ds.cache++;return m.text().then(function(t){MEMMAP[src]=t;execTxt(t);cb&&cb()})}fromNet()}).catch(fromNet)}else{fromNet()}}
+function prefetch(){try{fetch('dir-manifest.json?cb='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===CURVER||!j.files||!j.files.length)return;
+var name='xdir-'+j.v;cacheOpen(name).then(function(c){if(!c)return;var i=0;function step(){if(i>=j.files.length){try{localStorage.setItem('xdirVer',j.v)}catch(e){}DIRCACHE=name;return}
+var f=j.files[i++];c.match(f).then(function(m){if(m){step();return}return fetch(f,{cache:'no-store'}).then(function(r){return r.ok?r.text():null}).then(function(t){if(t)storeIn(c,f,t);step()}).catch(function(){step()})})}step()})}).catch(function(){})}catch(e){}}
+function cleanOld(){try{if(!('caches' in window))return;var cur='xdir-'+(CURVER||DIRV);caches.keys().then(function(ks){ks.forEach(function(k){if(k.indexOf('xdir-')===0&&k!==cur)caches.delete(k)})})}catch(e){}}
+cleanOld();
+function loadPart(code,n){window.XDIR_EG=window.XDIR_EG||{};var k='_p_'+code+'_'+n;if(window.XDIR_EG[k])return;window.XDIR_EG[k]=1;loadScriptText('dir-eg-'+code+'-'+n+'.js',function(){mergeGov(code);render();loadPart(code,n+1)},function(){})}function mergeGov(code){var rows=(window.XDIR_EG||{})[code]||[];var seen={};PLACES.forEach(function(p){seen[p.id]=1});var add=0;rows.forEach(function(p){if(!seen[p.id]&&keepP(p)){PLACES.push(p);seen[p.id]=1;add++}});return add}function mergeLegacy(){var arr=[].concat(window.XDIR1||[],window.XDIR2||[]);if(!arr.length)return 0;var seen={};PLACES.forEach(function(p){seen[p.id]=1});var add=0;arr.forEach(function(p){if(p&&p.id&&!seen[p.id]&&keepP(p)){PLACES.push(p);seen[p.id]=1;add++}});return add}function loadLegacy(f){window.XDIR_EG=window.XDIR_EG||{};var k='_lg_'+f;if(window.XDIR_EG[k])return;window.XDIR_EG[k]=1;loadScriptText(f,function(){mergeLegacy();try{render()}catch(e){}},function(){window.XDIR_EG[k]=0})}function ensureLegacy(){var a=mergeLegacy();if(!(window.XDIR1||[]).length)loadLegacy('dir-data1.js');if(!(window.XDIR2||[]).length)loadLegacy('dir-data2.js');return a}function loadGov(code){window.XDIR_EG=window.XDIR_EG||{};if((window.XDIR_EG[code]||[]).length)return;if(window.XDIR_EG['_l_'+code])return;window.XDIR_EG['_l_'+code]=1;loadScriptText('dir-eg-'+code+'.js',function(){mergeGov(code);render();loadPart(code,1)},function(){window.XDIR_EG['_l_'+code]=0;try{toast('مش قادرين نحمّل بيانات المحافظة، جرب تاني')}catch(e){}})}
 
   var CATS=[
     {k:'food',t:'مطاعم',c:'#f97316'},
@@ -4717,9 +4732,31 @@ window.XV=xvOpen; /* للاختبار */
   var SRC={"fk":{"n":"دليل فاقوس","u":"https://fakous.com/"},"osm":{"n":"OpenStreetMap","u":"https://www.openstreetmap.org/copyright"},"ov":{"n":"Overture Maps","u":"https://overturemaps.org/"}};
 
   /* كل مكان هنا مصدره مذكور: s يشاور على SRC، ولو فيه su فده لينك صفحة المكان نفسها عند المصدر. الحقول اللي مش متأكدين منها سايبينها فاضية بدل ما نخترعها. */
-  var PLACES=[];
+  /* فلتر أسماء الأماكن: بيرمي السجلات اللي اسمها مش اسم حقيقي (أرقام بس، فيها =، أو اسم عام زي Coffee Shop 007) */
+var NFD=0,NFS={};
+var NGEN=['مطعم','مطاعم','كافيه','كافية','كوفي شوب','كوفي','قهوة','مقهى','محل','سوبر ماركت','ماركت','بقالة','صيدلية','مخبز','فرن','فندق','مدرسة','مسجد','بنزينة','محطة وقود','جيم','صالون','حلاق','مغسلة','مكتب','شركة','مركز','عيادة','مستشفى','بوتيك','متجر','حديقة','مشويات','كشري','فول','ساندوتش','restaurant','cafe','coffee shop','coffee','shop','store','market','supermarket','pharmacy','bakery','hotel','school','mosque','gas station','fuel','gym','salon','barber','laundry','office','company','clinic','hospital','boutique','park','leisure','place','location','poi'];
+var NJUNK=['unknown','untitled','null','none','n/a','na','test','xxx','n.a.','-','--'];
+var NJR=/=/;
+function okName(n){
+  if(!n)return false;
+  var t=String(n).replace(/\s+/g,' ').trim();
+  if(t.length<2)return false;
+  if(NJR.test(t))return false;
+  if(!t.replace(/[\d\s\-_.,#\/\\'\"()]+/g,''))return false;
+  var lc=t.toLowerCase().replace(/^[ .!|\\]+|[ .!|\\]+$/g,'');
+  if(NJUNK.indexOf(lc)>-1)return false;
+  for(var i=0;i<NGEN.length;i++){
+    if(lc===NGEN[i])return false;
+    var re=new RegExp('^'+NGEN[i].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*[\\-\u2013#:]?\\s*\\d{1,5}$');
+    if(re.test(lc))return false;
+  }
+  return true;
+}
+function keepP(p){if(!p)return false;if(okName(p.n))return true;NFD++;var s=p.s||'?';NFS[s]=(NFS[s]||0)+1;return false}
+window.__nf=function(){return {drop:NFD,bySrc:NFS,kept:PLACES.length}};
+   var PLACES=[];
   var NEWDATA=[].concat(window.XDIR1||[],window.XDIR2||[]);
-  NEWDATA.forEach(function(p){PLACES.push(p)});
+  NEWDATA.forEach(function(p){if(keepP(p))PLACES.push(p)});
   var LS=window.localStorage;
   function lsGet(k,d){try{return JSON.parse(LS.getItem(k))||d}catch(e){return d}}
   function lsSet(k,v){try{LS.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
@@ -4748,13 +4785,34 @@ window.XV=xvOpen; /* للاختبار */
     return list;
   }
 
-  function card(p){
+  /* اسم الفئة بالعربي بدل التاج الخام (amenity=bus_station ...) */
+var TAGAR={bus_station:'موقف أتوبيس',bus_stop:'موقف أتوبيس',taxi:'موقف تاكسي',parking:'جراج',apartment:'شقق فندقية',apartments:'شقق فندقية',car_repair:'ورشة سيارات',repair:'ورشة',workshop:'ورشة',tyres:'محل كاوتش',car_wash:'مغسلة سيارات',car_parts:'قطع غيار سيارات',car_dealer:'معرض سيارات',
+restaurant:'مطعم',fast_food_restaurant:'مطعم وجبات سريعة',food_court:'فود كورت',food_truck:'عربية أكل',cafe:'كافيه',coffee_shop:'كافيه',coffee:'كافيه',juice_bar:'عصير',tea_room:'قهوة',bar:'بار',nightclub:'نايت كلوب',bakery:'مخبز',butcher:'جزار',fishmonger:'بائع سمك',greengrocer:'خضار',kiosk:'كشك',market:'سوق',supermarket:'سوبر ماركت',grocery_store:'بقالة',convenience_store:'بقالة',department_store:'مول',shopping:'مركز تجاري',
+pharmacy:'صيدلية',drugstore:'صيدلية',hospital:'مستشفى',clinic:'عيادة',doctors_office:'عيادة',medical_clinic:'عيادة',dental_clinic:'عيادة أسنان',dentist:'دكتور أسنان',doctor:'دكتور',veterinarian:'طبيب بيطري',optometrist:'نظارات',laboratory:'معمل',health_and_medical:'خدمات طبية',nursing_home:'دار رعاية',social_facility:'دار رعاية',
+school:'مدرسة',preschool:'حضانة',kindergarten:'حضانة',college_university:'جامعة',university:'جامعة',college:'كلية',library:'مكتبة عامة',driving_school:'مدرسة سواقة',language_school:'مدرسة لغات',education:'تعليم',training:'مركز تدريب',research:'معهد',
+mosque:'مسجد',church:'كنيسة',place_of_worship:'دار عبادة',
+hotel:'فندق',motel:'موتيل',guest_house:'بيت ضيافة',hostel:'هوستل',resort:'منتجع',chalet:'شاليه',campsite:'كامب',
+gas_station:'بنزينة',fuel:'بنزينة',charging_station:'شاحن كهرباء',atm:'ماكينة صراف',bank:'بنك',post_office:'مكتب بريد',police_station:'قسم شرطة',fire_station:'مطافي',city_hall:'مبنى حكومي',government_office:'مكتب حكومي',courthouse:'محكمة',embassy:'سفارة',public_and_government_association:'هيئة حكومية',
+gym:'جيم',fitness_center:'جيم',swimming_pool:'حمام سباحة',park:'حديقة',playground:'ملعب أطفال',museum:'متحف',movie_theater:'سينما',stadium:'استاد',sports_complex:'مركز رياضي',amusement_park:'مدينة ملاهي',theme_park:'مدينة ملاهي',zoo:'حديقة حيوان',attraction:'مكان جذاب',viewpoint:'مكان مشاهدة',leisure:'ترفيه',
+beauty_salon:'صالون تجميل',hair_salon:'صالون',barber:'حلاق',spa:'سبا',laundry:'مغسلة',tailor:'ترزي',plumber:'سباك',electrician:'كهربائي',painter:'نقاش',locksmith:'صنايعي أقفال',contractor:'مقاول',real_estate_service:'مكتب عقارات',travel_service:'مكتب سفريات',lawyer:'محامي',accountant:'محاسب',insurance_agency:'تأمين',courier:'شحن',storage:'مخزن',professional_service:'خدمات',event_service:'تنظيم مناسبات',party_and_event_planning:'تنظيم مناسبات',service:'خدمات',
+clothing_store:'محل ملابس',womens_clothing_store:'محل ملابس حريمي',mens_clothing_store:'محل ملابس رجالي',shoe_store:'محل أحذية',jewelry_store:'محل مجوهرات',furniture_store:'محل أثاث',electronics_store:'محل إلكترونيات',mobile_phone_store:'محل موبايلات',hardware_store:'محل أدوات',book_store:'مكتبة',florist:'محل زهور',toy_store:'محل ألعاب',gift_shop:'محل هدايا',cosmetics_store:'محل كوزمتيك',home_goods_store:'أدوات منزلية',sporting_goods_store:'أدوات رياضية',pet_store:'مستلزمات حيوانات',store:'متجر',shop:'محل'};
+function tagLabel(tg,c){
+  if(!tg)return '';
+  var v=String(tg).toLowerCase().trim();
+  if(v.indexOf('=')>-1)v=v.split('=').pop().trim();
+  v=v.replace(/\s+/g,'_');
+  var out=TAGAR[v]||'';
+  if(!out)return '';
+  if(c&&out===c.t)return '';
+  return out;
+}
+   function card(p){
     var c=catOf(p.k);
     return '<button class="dircard" data-p="'+E(p.id)+'" style="--c:'+c.c+'">'+
       '<div class="dcph"'+(p.im&&p.im[0]?' style="background-image:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55)),url('+E(p.im[0])+');background-size:cover;background-position:center"':'')+'>'+(p.im&&p.im[0]?'':'<span class="dcmono">'+E(mono(p))+'</span>')+
         '<span class="dcbadge"><i></i>'+E(c.t)+'</span>'+(p.u?'<span class="dcpend">بانتظار المراجعة</span>':'')+'</div>'+
       '<div class="dcb"><b>'+E(p.n)+(window.vbPl?window.vbPl(p.id):'')+'</b>'+
-        (p.tg?'<div class="dcmeta"><span class="dctag">'+E(p.tg)+'</span></div>':'')+
+        (tagLabel(p.tg,c)?'<div class="dcmeta"><span class="dctag">'+E(tagLabel(p.tg,c))+'</span></div>':'')+
         '<small>'+E(cityOf(p.c).t)+(p.ad?' · '+E(p.ad):' · العنوان مش متاح')+'</small></div></button>';
   }
 
@@ -4801,9 +4859,9 @@ window.XV=xvOpen; /* للاختبار */
           
         '</div>'+
         '<div class="dircount" id="dirCount"></div>'+
-        '<div class="dirlist" id="dirList"></div>';
+        '<div class="dirlist" id="dirList"></div>'+'<button class="dircredit" id="dirCredit" type="button">بيانات © مساهمو OpenStreetMap و Overture Maps</button>';
       var cs=$('#dirCity');cs.innerHTML='<option value="all">كل مصر</option>'+GOVS.map(function(g){return '<option value="'+g.k+'">'+E(g.t)+'</option>'}).join('');       if(cs.value!==st.city)cs.value=st.city;       cs.onchange=function(){st.city=cs.value;st.lim=60;var sm=document.querySelector('.dirtitle small');if(sm)sm.textContent=(cs.value==='all'?'مصر كلها':(GOVN[cs.value]||AREA.name));if(cs.value!=='all')loadGov(cs.value);render()};
-      $('#dirAdd').onclick=function(){openAdd()}
+      $('#dirAdd').onclick=function(){openAdd()};var __cr=$('#dirCredit');if(__cr)__cr.onclick=function(){var __sb=$('#dirSrc');if(__sb)__sb.click()}
     var srcBtn=$('#dirSrc');if(srcBtn)srcBtn.onclick=function(){
       var d=addSheet();
       d.innerHTML='<div class="ap-top"><button class="pp-back2" id="srcBack" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button><b>مصادر البيانات</b></div>'+
@@ -4812,7 +4870,8 @@ window.XV=xvOpen; /* للاختبار */
         '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:var(--vb1,#2563EB)">التفاصيل</a><br><br>'+
         '<b style="color:var(--tx,#e5e7eb)">Overture Maps</b><br>بيانات أماكن إضافية من Overture Maps Foundation تحت رخصة CDLA-Permissive-2.0 و Apache-2.0، '+
         'ومصادرها: Meta، Microsoft، BrightQuery، Uberall، PinMeTo، DAC، Krick، OpenTravel، Birdeye، RenderSEO. '+
-        '<a href="https://overturemaps.org/" target="_blank" rel="noopener" style="color:var(--vb1,#2563EB)">overturemaps.org</a></div>'+
+        '<a href="https://overturemaps.org/" target="_blank" rel="noopener" style="color:var(--vb1,#2563EB)">overturemaps.org</a><br><br>'+
+        '<b style="color:var(--tx,#e5e7eb)">Foursquare</b><br>بعض الأماكن (8 سجلات في الشرقية) من بيانات Foursquare. حقوق النشر 2024 Foursquare Labs, Inc. كل الحقوق محفوظة. متاحة تحت رخصة Apache 2.0، وبيانات Foursquare اتحولت لصيغة Overture. تاريخ التغيير: 2026-03-18. '+'<a href="NOTICE.txt" target="_blank" rel="noopener" style="color:var(--vb1,#2563EB)">NOTICE</a> · <a href="LICENSE-APACHE-2.0.txt" target="_blank" rel="noopener" style="color:var(--vb1,#2563EB)">نص Apache-2.0</a><br><br>'+'<b style="color:var(--tx,#e5e7eb)">ملفات التراخيص</b><br><a href="NOTICE.txt" target="_blank" rel="noopener" style="color:var(--vb1,#2563EB)">NOTICE.txt</a> · <a href="LICENSE-APACHE-2.0.txt" target="_blank" rel="noopener" style="color:var(--vb1,#2563EB)">LICENSE-APACHE-2.0.txt</a></div>'+
         '<div class="ap-foot"><button class="ap-send" id="srcOk">تمام</button></div>';
       d.hidden=false;document.body.style.overflow='hidden';
       function srcClose(){d.hidden=true;d.innerHTML='';document.body.style.overflow=''}
@@ -4845,7 +4904,7 @@ window.XV=xvOpen; /* للاختبار */
       '<div class="pp-scroll">'+
         '<div class="pp-hero" style="--c:'+c.c+'"><span class="ppmono">'+E(mono(p))+'</span>'+
           '<button class="pp-back" id="ppBack" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'+
-          '<div class="pp-hname"><b>'+E(p.n)+(window.vbPl?window.vbPl(p.id,20):'')+'</b><span><i></i>'+E(c.t)+(p.tg?' · '+E(p.tg):'')+'</span></div>'+
+          '<div class="pp-hname"><b>'+E(p.n)+(window.vbPl?window.vbPl(p.id,20):'')+'</b><span><i></i>'+E(c.t)+(tagLabel(p.tg,catOf(p.k))?' · '+E(tagLabel(p.tg,catOf(p.k))):'')+'</span></div>'+
         '</div>'+
         '<div class="pp-body">'+
           '<div class="pp-stats">'+
@@ -4978,7 +5037,7 @@ window.XV=xvOpen; /* للاختبار */
   var og=window.go;
   window.go=function(t,k){
     var r=og?og.apply(this,arguments):undefined;
-    if(t==='dir'){try{ensureLegacy()}catch(e){}build();loadAllGovs();}
+    if(t==='dir'){try{ensureLegacy()}catch(e){}build();loadAllGovs();try{prefetch()}catch(e){}}
     return r;
   };
   window.dirOpen=function(){if(window.go)window.go('dir')};
