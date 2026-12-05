@@ -7414,7 +7414,14 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
     v.innerHTML='<div class="mph"><h2>مكاني</h2><p>سجّل متجرك أو خدمتك، وتابع حالتها ومشاهداتها من هنا. أي تعديل بيرجع للمراجعة تاني.</p></div>'+
       '<div class="mpadd" id="mpAdd"><i>+</i><div><b>أضف مكانك</b><small>اسم، تصنيف، عنوان، تليفون/واتساب، مواعيد، صور</small></div></div>'+
       '<div id="mpEdit"></div><div id="mpList"></div>';
-    el('mpAdd').onclick=function(){ try{ if(typeof openAdd==='function') openAdd(); }catch(e){} };
+    el('mpAdd').onclick=function(){
+      try{
+        if(typeof openAdd==='function'){ openAdd(); return; }
+        var b=[].slice.call(document.querySelectorAll('button,a,.mi')).filter(function(x){return x.id!=='mpAdd'&&(x.textContent||'').indexOf('أضف مكانك')>=0})[0];
+        if(b){ b.click(); return; }
+        if(typeof toast==='function') toast('افتح دليل الأماكن واضغط «أضف مكانك»');
+      }catch(e){}
+    };
   }
   function boot(){
     buildView(); hookPlace(); hookAdmin();
