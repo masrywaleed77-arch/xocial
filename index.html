@@ -5233,7 +5233,7 @@ function tagLabel(tg,c){
             '<span class="pp-pill"><svg class="si"><use href="#i-compass"/></svg>'+E(ct)+'</span>'+
             '<span class="pp-pill">التقييم مش متاح</span>'+vreqBoxHtml('pl',p.id)+
           '</div>'+
-          '<div class="pp-row"><svg class="si"><use href="#i-compass"/></svg><div><b>العنوان</b><small>'+(p.ad?E(p.ad)+'، '+E(ct):'مش متاح في الدليل — تأكد قبل ما تروح')+'</small></div></div>'+
+          (function(){var _pid=(/^ps_/.test(String(p.id))&&window.XPLPAGE)?window.XPLPAGE(String(p.id).slice(3),null):null;return _pid?'<div class="pp-row" id="ppStore" data-ppstore="'+E(_pid)+'" style="cursor:pointer"><svg class="si"><use href="#i-globe"/></svg><div><b>صفحة المتجر</b><small>بوستات وعروض ورسايل صاحب المكان</small></div></div>':''})()+'<div class="pp-row"><svg class="si"><use href="#i-compass"/></svg><div><b>العنوان</b><small>'+(p.ad?E(p.ad)+'، '+E(ct):'مش متاح في الدليل — تأكد قبل ما تروح')+'</small></div></div>'+
           '<div class="pp-row"><svg class="si"><use href="#i-phone"/></svg><div><b>التليفون</b><small dir="ltr">'+(p.ph?E(p.ph):'مش متاح')+'</small></div></div>'+
           '<div class="pp-row"><svg class="si"><use href="#i-clock"/></svg><div><b>المواعيد</b><small>'+(p.hr?E(p.hr):'مش متاحة في الدليل')+'</small></div></div>'+(p.ds?'<div class="pp-row"><svg class="si"><use href="#i-globe"/></svg><div><b>نبذة</b><small>'+E(p.ds)+'</small></div></div>':'')+(p.im&&p.im.length?'<div class="pp-photos">'+p.im.map(function(u){return '<img alt="" src="'+E(u)+'">'}).join('')+'</div>':'')+(p.u?'<div class="pp-pendbox">المكان ده اتضاف من صاحبه وبانتظار المراجعة. مش ظاهر للناس لحد ما يتراجع.</div>':'')+
           '<div id="ppRev"></div>'+(src?'<div class="pp-row pp-src"><svg class="si"><use href="#i-globe"/></svg><div><b>المصدر</b><small><a href="'+E(src.u)+'" target="_blank" rel="noopener nofollow">'+E(src.n)+'</a> — البيانات من دليل عام ومحتاجة تأكيد ميداني.</small></div></div>':'')+
@@ -5247,6 +5247,7 @@ function tagLabel(tg,c){
     d.hidden=false;
     document.body.style.overflow='hidden';
     $('#ppBack').onclick=closePlace;
+    var _pps=d.querySelector('[data-ppstore]'); if(_pps)_pps.onclick=function(){var _pg=_pps.getAttribute('data-ppstore'); if(window.XPLOPEN)window.XPLOPEN(_pg)};
     renderRev(p);
     d.querySelector('.pp-scroll').scrollTop=0;
   }
@@ -5709,6 +5710,22 @@ function pageStats(pid){const p=D.pages[pid];if(!p)return;const n=pgFollowers(pi
  const o=document.createElement('div');o.className='rpov';o.innerHTML='<div class="rpbx"><b>لوحة '+esc(p.name)+'</b><div class="pgst"><div><b>'+n+'</b><span>متابع</span></div><div><b>'+ps.length+'</b><span>منشور</span></div><div><b>'+rx+'</b><span>تفاعل</span></div><div><b>'+cm+'</b><span>تعليق</span></div><div><b>'+un+'</b><span>رسالة جديدة</span></div></div><button class="btn primary" id="pgstX">تمام</button></div>';
  document.body.appendChild(o);o.onclick=function(e){if(e.target===o||e.target.id==='pgstX')o.remove()}}
 function openPageById(pid){if(!D.pages[pid])return false;cur.pg=pid;cur.ptab2='posts';go('page');renderPageDetail();return true}
+window.XPLPAGE=function(placeId,ownerUid){
+ try{
+  let best=null;
+  for(const k of Object.keys(D.pages)){const p=D.pages[k];if(!p)continue;if(String(p.pl||'')===String(placeId)){best=k;break}}
+  if(!best&&ownerUid){for(const k of Object.keys(D.pages)){const p=D.pages[k];if(!p)continue;if(String(p.uid||'')===String(ownerUid)){if(!best||(p.ts||0)>(D.pages[best].ts||0))best=k}}}
+  return best||null;
+ }catch(e){return null}
+};
+window.XPLLINK=function(pid,placeId){
+ try{const p=D.pages[pid];if(!p||!placeId)return false;if(String(p.pl||'')===String(placeId))return false;
+  p.pl=String(placeId);try{putDoc('pg',pid,p).catch(function(){})}catch(e){};return true}catch(e){return false}
+};
+window.XPLOPEN=function(pid){try{return openPageById(pid)}catch(e){return false}};
+window.XPLPGFORM=function(pre){try{pageForm(null,pre||null)}catch(e){}};
+window.XPLOV=function(html){try{openOv(html)}catch(e){}};
+window.XPLCV=function(){try{closeOv()}catch(e){}};
 window.XPGINFO=function(pid){try{const p=D.pages[pid]||{};return {name:p.name||'',ts:p.ts||0,uid:p.uid||'',fol:pgFollowers(pid).length}}catch(e){return null}};
 window.PGMSG={name:pid=>{const p=D.pages[pid];return p?p.name:''},av:pid=>{const p=D.pages[pid];return p?p.av:''},mine:pid=>{const r=pgMyRole(pid);return r==='owner'||r==='admin'},open:openPageById};
 function pgFollowing(pid){return pgMyRole(pid)!==null}
@@ -5921,7 +5938,7 @@ function closeOv(){const o=$('#pgxOv');if(o)o.classList.remove('show')}
 let FAV=null,FCV=null;
 function fileRow(lbl,id){return '<div class="pgx-frow"><button type="button" data-file="'+id+'">📷 '+lbl+'</button><span id="'+id+'Name"></span></div>'}
 function catOptions(sel){return CATS.map(c=>'<option '+(c===sel?'selected':'')+'>'+c+'</option>').join('')}
-function pageForm(p){
+function pageForm(p,pre){
  FAV=null;FCV=null;
  openOv('<h3>'+(p?'تعديل الصفحة':'إنشاء صفحة جديدة')+'</h3>'+
   '<input id="pfName" placeholder="اسم الصفحة" value="'+(p?esc(p.name):'')+'">'+
@@ -5930,6 +5947,7 @@ function pageForm(p){
   fileRow('صورة الصفحة','pfAv')+fileRow('صورة الغلاف','pfCv')+
   '<div class="pgx-orow"><button class="pgx-btn" id="pfSave">'+(p?'حفظ':'إنشاء')+'</button><button class="pgx-btn2" id="pfCancel">إلغاء</button></div>');
  $('#pfSave').dataset.pid=p?cur.pg:'';
+ window.__pgPre=(!p&&pre)?pre:null; if(!p&&pre&&pre.name){var _pn=$('#pfName');if(_pn)_pn.value=pre.name}
 }
 function groupForm(g){
  FAV=null;FCV=null;
@@ -5945,10 +5963,12 @@ async function savePage(pid){
  const name=($('#pfName').value||'').trim();if(!name){toast('اكتب اسم الصفحة');return}
  const d=pid?{...D.pages[pid]}:{uid:me.id,ts:Date.now()};
  d.name=name;d.desc=($('#pfDesc').value||'').trim();d.cat=$('#pfCat').value;
+ if(!pid&&window.__pgPre&&window.__pgPre.pl)d.pl=String(window.__pgPre.pl);
  if(FAV){const r=await upMedia(FAV);if(r)d.av=r.id}
  if(FCV){const r=await upMedia(FCV);if(r)d.cv=r.id}
  const id=pid||rid();
  const r=await putDoc('pg',id,d);if(r.error){toast('تعذّر الحفظ: '+r.error.message);return}
+ window.__pgPre=null;
  D.pages[id]=d;
  if(!pid){const k=id+'_'+kk(me.id);const m={pg:id,uid:me.id,role:'follower',st:'ok',ts:Date.now()};await putDoc('pgm',k,m);D.pgm[k]=m}
  closeOv();toast(pid?'اتحفظت التعديلات':'اتعملت الصفحة');cur.pg=id;go('page');renderPageDetail();
@@ -7337,7 +7357,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   function catList(){try{if(window.CATS&&window.CATS.length)return window.CATS}catch(e){}return CATF}
   function catName(k){try{var a=catList();for(var i=0;i<a.length;i++)if(a[i].k===k)return a[i].t}catch(e){}return k||'—'}
   function isDemo(){return (typeof DEMO!=='undefined'&&DEMO)||window.__PLDEMO}
-  var MY=[], BUSY=false, CURPL=null;
+  var MY=[], MYRN=[], BUSY=false, CURPL=null;
 
   var st=document.createElement('style');
   st.textContent=[
@@ -7357,6 +7377,9 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
     '.mpst.pd{background:rgba(234,179,8,.16);color:#eab308}',
     '.mpst.rj{background:rgba(239,68,68,.14);color:#ef4444}',
     '.mpnote{font-size:12px;color:#ef4444;background:rgba(239,68,68,.08);border-radius:10px;padding:8px 10px;margin-top:9px;line-height:1.6}',
+    '.mprn{font-size:12px;border-radius:10px;padding:8px 10px;margin-top:9px;line-height:1.7}',
+    '.mprn.pd{color:#eab308;background:rgba(234,179,8,.10)}',
+    '.mprn.rj{color:#ef4444;background:rgba(239,68,68,.08)}',
     '.mpstat{display:flex;gap:14px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}',
     '.mpstat span{font-size:12px;color:var(--tx2)}',
     '.mpstat b{color:var(--tx);font-size:13px}',
@@ -7449,6 +7472,21 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   }
 
   /* ---------- «مكاني» ---------- */
+  function rnFor(id){for(var i=0;i<MYRN.length;i++)if(String(MYRN[i].place_id)===String(id))return MYRN[i];return null}
+  function rnHtmlFor(p){
+    var rn=rnFor(p.id), h='';
+    if(rn&&rn.st==='pending') return '<div class="mprn pd">طلب تجديد قيد المراجعة — اتبعت '+fmtD(rn.created_at)+'</div>';
+    if(rn&&rn.st==='rejected') h='<div class="mprn rj">آخر طلب تجديد اترفض'+(rn.admin_note?': '+E(rn.admin_note):'')+'</div>';
+    if(p.st==='approved') h+='<div class="mpbtns" style="margin-top:8px"><button data-mprn="'+E(p.id)+'">طلب تجديد</button></div>';
+    return h;
+  }
+  function pgBtnFor(p){
+    try{
+      var pid=(window.XPLPAGE&&me)?window.XPLPAGE(p.id,me.id):null;
+      if(pid) return '<button data-mppg="'+E(p.id)+'">صفحة المتجر</button>';
+      return '<button data-mpnew="'+E(p.id)+'">أنشئ صفحة المتجر</button>';
+    }catch(e){return ''}
+  }
   function subLine(p){
     var pl=String((p&&p.plan)||'free');
     var pu=(p&&p.promo_until)?Date.parse(p.promo_until):0;
@@ -7476,15 +7514,57 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
         (p.st==='rejected'&&p.note?'<div class="mpnote">سبب الرفض: '+E(p.note)+'</div>':'')+
         '<div class="mpstat"><span>مشاهدات <b>'+arN(p.views||0)+'</b></span><span>نقرات تليفون <b>'+arN(p.clicks||0)+'</b></span></div>'+
         '<div class="mpsub">'+subLine(p)+'</div>'+
-        '<div class="mpbtns"><button class="pri" data-mpe="'+E(p.id)+'">تعديل البيانات</button><button data-mpv="'+E(p.id)+'">معاينة</button></div>'+
+        rnHtmlFor(p)+
+        '<div class="mpbtns"><button class="pri" data-mpe="'+E(p.id)+'">تعديل البيانات</button><button data-mpv="'+E(p.id)+'">معاينة</button>'+pgBtnFor(p)+'</div>'+
       '</div>';
     }).join('')+codeCardHtml();
     box.querySelectorAll('[data-mpe]').forEach(function(b){b.onclick=function(){editRow(b.getAttribute('data-mpe'))}});
     var _cg=el('mpCodeGo'); if(_cg) _cg.onclick=redeemCode;
+    box.querySelectorAll('[data-mprn]').forEach(function(b){b.onclick=function(){rnForm(b.getAttribute('data-mprn'))}});
+    box.querySelectorAll('[data-mppg]').forEach(function(b){b.onclick=function(){
+      var id=b.getAttribute('data-mppg');
+      var pid=(window.XPLPAGE&&me)?window.XPLPAGE(id,me.id):null;
+      if(!pid){toast('الصفحة مش موجودة');return}
+      if(window.XPLLINK)window.XPLLINK(pid,id);
+      if(window.XPLOPEN)window.XPLOPEN(pid);
+    }});
+    box.querySelectorAll('[data-mpnew]').forEach(function(b){b.onclick=function(){
+      var id=b.getAttribute('data-mpnew'), row=null;
+      for(var i=0;i<MY.length;i++)if(String(MY[i].id)===String(id))row=MY[i];
+      if(window.XPLPGFORM)window.XPLPGFORM({name:(row&&row.name)||'',pl:String(id)});
+    }});
     box.querySelectorAll('[data-mpv]').forEach(function(b){b.onclick=function(){
       var id='ps_'+b.getAttribute('data-mpv');
       try{ if(typeof openPlace==='function') openPlace(id); }catch(e){}
     }});
+  }
+  function rnForm(placeId){
+    if(!window.XPLOV){toast('جرّب تاني');return}
+    window.XPLOV('<h3>طلب تجديد الاشتراك</h3>'+
+      '<div style="font-size:12.5px;color:var(--tx2);line-height:1.9;margin-bottom:8px">اكتب المبلغ اللي دفعته وإمتى وبأي طريقة. الإدارة هتراجع الطلب وتفعّل الاشتراك.</div>'+
+      '<textarea id="rnNote" placeholder="مثال: حوّلت ٣٠٠ جنيه يوم ٥ ديسمبر على فودافون كاش" style="min-height:90px"></textarea>'+
+      '<input id="rnAmt" class="srq" dir="ltr" inputmode="decimal" placeholder="المبلغ بالجنيه (اختياري)" style="margin-top:8px">'+
+      '<div class="pgx-orow"><button class="pgx-btn" id="rnSend">إرسال الطلب</button><button class="pgx-btn2" id="rnCancel">إلغاء</button></div>');
+    var sc=el('rnSend'), cc=el('rnCancel');
+    if(cc)cc.onclick=function(){window.XPLCV()};
+    if(sc)sc.onclick=function(){sendRenewal(placeId)};
+  }
+  async function sendRenewal(placeId){
+    var noteEl=el('rnNote'), amtEl=el('rnAmt');
+    var note=((noteEl&&noteEl.value)||'').trim();
+    if(note.length<4){toast('اكتب اللي دفعته وإمتى');return}
+    var amtS=((amtEl&&amtEl.value)||'').replace(/[^0-9.]/g,'');
+    var amtN=amtS?Number(amtS):null;
+    if(amtN!=null&&(!isFinite(amtN)||amtN<=0))amtN=null;
+    var bt=el('rnSend'); if(bt){bt.disabled=true;bt.textContent='بنبعت…'}
+    try{
+      var id='rn'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      var r=await sb.from('place_renewals').insert({id:id,place_id:String(placeId),uid:me.id,st:'pending',note:note,claimed_amount:amtN});
+      if(r&&r.error){ if(bt){bt.disabled=false;bt.textContent='إرسال الطلب'} toast('تعذّر إرسال الطلب: '+((r.error&&r.error.message)||'')); return }
+      if(window.XPLCV)window.XPLCV();
+      toast('اتبعت الطلب ✓ الإدارة هتراجعه');
+      await loadMine();
+    }catch(e){ if(bt){bt.disabled=false;bt.textContent='إرسال الطلب'} toast('تعذّر إرسال الطلب') }
   }
   function codeCardHtml(){
     return '<div class="mpcard" id="mpCodeCard">'+
@@ -7525,6 +7605,10 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       var r=await sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st,note,created_at,plan,promo_until').eq('uid',me.id).order('created_at',{ascending:false});
       if(r&&r.error){ if(box) box.innerHTML='<div class="mpempty">مش قادرين نجيب بياناتك دلوقتي. جرّب تاني.</div>'; BUSY=false; return; }
       MY=(r&&r.data)||[];
+      try{
+        var rr=await sb.from('place_renewals').select('id,place_id,st,note,admin_note,claimed_amount,claimed_at,created_at').eq('uid',me.id).order('created_at',{ascending:false}).limit(60);
+        MYRN=(rr&&rr.data)||[];
+      }catch(e){ MYRN=[] }
       await fillStats();
       paintMine();
     }catch(e){}
@@ -7598,7 +7682,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   }
 
   /* ---------- admin: places review ---------- */
-  var AREV=[], ALIST=null, APD=[];
+  var AREV=[], ALIST=null, APD=[], AREVN=[];
   function paintAdmin(){
     var w=el('pgB'); if(!w) return;
     var rows=AREV.map(function(r){
@@ -7633,7 +7717,28 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
         '<div id="pc-'+E(r.id)+'" style="font-size:12.5px;margin-top:8px;line-height:1.9"></div>'+
         '</div>';
     }).join('');
-    w.innerHTML='<div class="card"><b>المحتوى</b><div class="ntabs" style="padding:8px 0 0"><button>الكل</button><button>منشورات</button><button>تعليقات</button><button class="on" data-admk="places">أماكن</button></div></div>'+
+    var rnRows=AREVN.map(function(r){
+      var nm='', pu=null;
+      for(var i=0;i<APD.length;i++) if(String(APD[i].id)===String(r.place_id)){nm=APD[i].name||'';pu=APD[i].promo_until||null}
+      return '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center">'+
+        '<b style="font-size:13.5px">'+E(nm||('مكان '+String(r.place_id).slice(0,6)))+'</b><span class="mpst pd">طلب تجديد</span></div>'+
+        '<div style="font-size:12px;color:var(--tx2);margin-top:6px;line-height:1.9">'+
+          (pu?('مدفوع لحد '+fmtD(pu)):'مش مدفوع')+'<br>'+
+          E(r.note||'—')+
+          (r.claimed_amount?('<br>المبلغ اللي بيقوله: '+arN(r.claimed_amount)+' جنيه'):'')+
+          (r.claimed_at?('<br>تاريخ الدفع اللي بيقوله: '+fmtD(r.claimed_at)):'')+
+          '<br>الطلب اتبعت '+fmtD(r.created_at)+'</div>'+
+        '<div class="mpbtns" style="flex-wrap:wrap;gap:8px;margin-top:10px">'+
+          '<select data-rnd="'+E(r.id)+'" class="srq" style="max-width:110px"><option value="30">٣٠ يوم</option><option value="90">٩٠ يوم</option><option value="365">سنة</option></select>'+
+          '<button class="pri" data-rnok="'+E(r.id)+'">تم التجديد</button>'+
+        '</div>'+
+        '<input class="srq" data-rnn="'+E(r.id)+'" placeholder="سبب الرفض (لو هترفض)" style="margin-top:8px">'+
+        '<div class="mpbtns" style="margin-top:8px"><button data-rnrj="'+E(r.id)+'">رفض الطلب</button></div>'+
+      '</div>';
+    }).join('');
+    w.innerHTML='<div class="card"><b>المحتوى</b><div class="ntabs" style="padding:8px 0 0"><button>الكل</button><button>منشورات</button><button>تعليقات</button><button class="on" data-admk="places">أماكن'+(AREVN.length?' · '+arN(AREVN.length):'')+'</button></div></div>'+
+      '<div class="card"><b>طلبات تجديد الاشتراك</b><div style="font-size:12px;color:var(--tx2);margin-top:6px;line-height:1.7">التاجر بيقول إنه دفع، وانت اللي بتأكد. «تم التجديد» بيمدّ الاشتراك من آخر يوم مدفوع أو من النهارده، أيهم أبعد.</div></div>'+
+      (rnRows||'<div class="mpempty">مفيش طلبات تجديد.</div>')+
       '<div class="card"><b>أماكن مستنية المراجعة</b><div style="font-size:12px;color:var(--tx2);margin-top:6px;line-height:1.7">كل مكان بيوافق عليه بيظهر في الدليل فورًا وعليه شارة «متجر موثّق».</div></div>'+
       (rows||'<div class="mpempty">مفيش أماكن مستنية المراجعة.</div>')+
       '<div class="card"><b>الأماكن المنشورة والدفع</b><div style="font-size:12px;color:var(--tx2);margin-top:6px;line-height:1.7">المكان المدفوع بيظهر أول واحد في الدليل وعليه شارة «متجر مميّز» لحد التاريخ اللي تحدده.</div></div>'+
@@ -7643,6 +7748,8 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
     w.querySelectorAll('[data-pcode]').forEach(function(b){b.onclick=function(){genCode(b.getAttribute('data-pcode'))}});
     w.querySelectorAll('[data-pok]').forEach(function(b){b.onclick=function(){review(b.getAttribute('data-pok'),true)}});
     w.querySelectorAll('[data-prj]').forEach(function(b){b.onclick=function(){review(b.getAttribute('data-prj'),false)}});
+    w.querySelectorAll('[data-rnok]').forEach(function(b){b.onclick=function(){decideRenewal(b.getAttribute('data-rnok'),true)}});
+    w.querySelectorAll('[data-rnrj]').forEach(function(b){b.onclick=function(){decideRenewal(b.getAttribute('data-rnrj'),false)}});
   }
   async function review(id,ok){
     var noteEl=document.querySelector('[data-pnote="'+id+'"]');
@@ -7667,6 +7774,26 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       AREV=AREV.filter(function(x){return String(x.id)!==String(id)});
       paintAdmin(); if(typeof toast==='function') toast(ok?'اتنشر في الدليل ✓':'اترفض');
     }catch(e){}
+  }
+  async function decideRenewal(id,ok){
+    var sel=document.querySelector('[data-rnd="'+id+'"]');
+    var days=sel?+sel.value:30;
+    var nb=document.querySelector('[data-rnn="'+id+'"]');
+    var note=nb?((nb.value||'').trim()):'';
+    if(!ok&&!note){ if(typeof toast==='function') toast('اكتب سبب الرفض'); return }
+    if(isDemo()){
+      AREVN=AREVN.filter(function(r){return String(r.id)!==String(id)});
+      paintAdmin(); if(typeof toast==='function') toast(ok?'اتجدّد ✓':'اترفض'); return;
+    }
+    try{
+      var r=await sb.rpc('admin_decide_renewal',{p_id:String(id),p_ok:ok,p_days:days,p_note:(note||null)});
+      if(r&&r.error){ if(typeof toast==='function') toast('تعذّر: '+((r.error&&r.error.message)||'')); return }
+      var d=r&&r.data;
+      if(!d||!d.ok){ if(typeof toast==='function') toast((d&&d.msg)||'تعذّر'); return }
+      if(typeof toast==='function') toast(ok?('اتجدّد لحد '+fmtD(d.promo_until)):'اترفض');
+      await loadAdmin();
+      try{ await mergeApproved(); if(typeof render==='function') render(); }catch(e){}
+    }catch(e){ if(typeof toast==='function') toast('تعذّر') }
   }
   async function setPaid(id,on){
     var sel=document.querySelector('[data-pdur="'+id+'"]');
@@ -7732,13 +7859,15 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       if(cch&&cch.rev){ AREV=cch.rev||[]; APD=cch.pub||[]; paintAdmin(); (window.__stale||function(){})(true); }
       var p1=sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st').eq('st','pending').order('created_at',{ascending:true});
       var p2=sb.from('place_subs').select('id,name,cat,gov,plan,promo_until,st').eq('st','approved').order('created_at',{ascending:false}).limit(100);
-      var both=await _race(Promise.all([p1,p2]), 2500);
-      if(both&&both.__timeout){ try{ (window.__slowNote||function(){})(function(){ loadAdmin() },'places') }catch(e){} both=await Promise.all([p1,p2]); }
-      var r=both&&both[0], q=both&&both[1];
+      var p3=sb.from('place_renewals').select('id,place_id,uid,st,note,claimed_amount,claimed_at,admin_note,created_at').eq('st','pending').order('created_at',{ascending:true}).limit(100);
+      var both=await _race(Promise.all([p1,p2,p3]), 2500);
+      if(both&&both.__timeout){ try{ (window.__slowNote||function(){})(function(){ loadAdmin() },'places') }catch(e){} both=await Promise.all([p1,p2,p3]); }
+      var r=both&&both[0], q=both&&both[1], rq=both&&both[2];
       if(r&&r.error){ if(admRetry('places',function(){loadAdmin()})) return; _loadFail(); return; }
       if(r&&!r.error) AREV=r.data||[];
       if(q&&!q.error) APD=q.data||[];
       else { var q2=await sb.from('place_subs').select('id,name,cat,gov,st').eq('st','approved').order('created_at',{ascending:false}).limit(100); if(q2&&!q2.error) APD=q2.data||[]; }
+      if(rq&&!rq.error) AREVN=rq.data||[];
       paintAdmin();
       (window.__stale||function(){})(false);
       (window.__cset||function(){})( 'places', {rev:AREV,pub:APD} );
