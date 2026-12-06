@@ -20,10 +20,12 @@ p{font-size:14.5px;color:#cbd5e1}
 ul{font-size:14.5px;color:#cbd5e1;padding-inline-start:20px;margin-top:4px}
 li{margin:2px 0}
 .plans{display:grid;gap:12px;margin-top:6px}
-.plan{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.plan .nm{font-weight:700;color:#fff;font-size:16px}
-.plan .ds{font-size:13.5px;color:#94a3b8}
-.plan .pr{font-weight:800;color:#60a5fa;font-size:18px;white-space:nowrap}
+.plan{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:16px 18px}
+.plan .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.plan .nm{font-weight:800;color:#fff;font-size:17px}
+.plan .pr{font-weight:800;color:#60a5fa;font-size:17px;white-space:nowrap}
+.plan .inc{font-size:13.5px;color:#93c5fd;margin:2px 0 4px}
+.plan ul{margin-top:2px}
 .offer{background:#132033;border:1px solid #2563eb55;border-radius:14px;padding:16px 18px;margin-top:14px}
 .offer b{color:#93c5fd}
 .contact{background:#0b1220;border:1px solid #1e293b;border-radius:16px;padding:18px 20px;margin-top:16px}
@@ -41,19 +43,34 @@ li{margin:2px 0}
 <h1>الأسعار</h1>
 <p>الاشتراك الشهري لأصحاب الأماكن على Xocial. الأسعار نهائية، مفيش أي ضريبة أو رسوم زيادة عليها.</p>
 <div class="plans">
-<div class="plan"><div><div class="nm">الباقة الأساسية</div><div class="ds">لمكان واحد صغير بدري على الدليل</div></div><div class="pr">١٥٠ ج.م / شهر</div></div>
-<div class="plan"><div><div class="nm">الباقة المتوسطة</div><div class="ds">لمكان عليه إقبال أو نشاط أكبر</div></div><div class="pr">٣٠٠ ج.م / شهر</div></div>
-<div class="plan"><div><div class="nm">الباقة المميزة</div><div class="ds">لأكتر من فرع أو نشاط كبير</div></div><div class="pr">٦٠٠ ج.م / شهر</div></div>
-</div>
-<h3>الاشتراك بيشمل</h3>
+<div class="plan">
+<div class="ph"><div class="nm">الباقة الأساسية</div><div class="pr">١٥٠ ج.م / شهر</div></div>
 <ul>
-<li>صفحة خاصة للمكان جوه دليل Xocial.</li>
-<li>شارة «متجر موثّق» بعد مراجعة المكان والموافقة عليه.</li>
-<li>رفع صور المكان من التطبيق.</li>
-<li>تقييمات العملاء على صفحة المكان.</li>
-<li>نشر بوستات من صفحة المكان، مع إشعار للمتابعين.</li>
-<li>كود تفعيل بيتسلّم بعد تأكيد الدفع، وبيتفعّل بيه المكان على طول.</li>
+<li>مكانك في دليل Xocial.</li>
+<li>ظهور أول في الدليل.</li>
+<li>شارة «متجر مميّز» على المكان.</li>
+<li>زرار اتصال وزرار واتساب على صفحة المكان.</li>
+<li>لوحة «مكاني» فيها عدد المشاهدات وضغطات الاتصال.</li>
 </ul>
+</div>
+<div class="plan">
+<div class="ph"><div class="nm">الباقة المتوسطة</div><div class="pr">٣٠٠ ج.م / شهر</div></div>
+<div class="inc">كل اللي في الأساسية، وزود عليها:</div>
+<ul>
+<li>صفحة للمتجر فيها بوستات ورسايل العملاء.</li>
+<li>أول بوست بنكتبه لك وننشره.</li>
+<li>٣ صور للمكان مرفوعة من التطبيق.</li>
+</ul>
+</div>
+<div class="plan">
+<div class="ph"><div class="nm">الباقة المميزة</div><div class="pr">٦٠٠ ج.م / شهر</div></div>
+<div class="inc">كل اللي في المتوسطة، وزود عليها:</div>
+<ul>
+<li>٤ بوستات في الشهر بنكتبها وننشرها لك.</li>
+<li>متابعة مستمرة للمكان على المنصة.</li>
+</ul>
+</div>
+</div>
 <h3>مدة الاشتراك</h3>
 <p>الشهر ٣٠ يوم من يوم التفعيل. التجديد اختياري، ومفيش أي التزام طويل.</p>
 <h3>الدفع</h3>
