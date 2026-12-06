@@ -986,6 +986,30 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
   #ep .ep-top{max-width:none}
 }
 
+/* ===== صفحة التاجر ===== */
+.pgi-box{display:grid;gap:9px;margin:12px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.pgi-row{display:flex;gap:9px;align-items:flex-start;min-width:0}
+.pgi-row b{display:block;font-size:12.5px;font-weight:800}
+.pgi-row small{display:block;font-size:12.5px;color:var(--tx2);line-height:1.6;overflow-wrap:anywhere}
+.pgi-prods{margin:12px 0 0}
+.pgi-prods>b{display:block;font-size:14px;font-weight:800;margin-bottom:8px}
+.pgi-prod{display:flex;justify-content:space-between;gap:10px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px;min-width:0}
+.pgi-prod:last-child{border-bottom:0}
+.pgi-prod span{min-width:0;overflow-wrap:anywhere}
+.pgi-prod i{font-style:normal;font-weight:800;color:var(--bl);white-space:nowrap}
+.pgi-acts{display:flex;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+.pgi-acts a{flex:1 1 0;min-width:120px;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;font:inherit;font-size:13px;font-weight:800;padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx)}
+.pgi-acts a.wa{background:#1faa59;border-color:#1faa59;color:#fff}
+.pp-merch{display:block;width:100%;margin:14px 0 0;padding:12px;border-radius:13px;border:1px dashed var(--line);background:transparent;color:var(--tx);font:inherit;font-size:13px;font-weight:800}
+.pf-prow{display:flex;gap:7px;align-items:center;margin-bottom:7px;min-width:0}
+.pf-prow input{min-width:0;flex:1 1 0}
+.pf-prow input.ppp{flex:0 0 92px}
+.pf-prow .pf-del{flex:0 0 34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font-size:16px;line-height:1}
+.pf-imgs{display:flex;gap:7px;flex-wrap:wrap;margin:6px 0}
+.pf-imgs span{position:relative;width:70px;height:70px;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.pf-imgs img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-imgs button{position:absolute;inset-inline-end:2px;inset-block-start:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:13px;line-height:1;padding:0}
+
 /* ===== دليل الأماكن ===== */
 #v-dir .dirsrc{float:left;background:transparent;border:1px solid rgba(148,163,184,.35);color:inherit;font:inherit;font-size:11px;padding:3px 9px;border-radius:999px;margin-top:2px}
   #v-dir{padding:0 0 84px;max-width:100%;overflow-x:clip}
@@ -2121,7 +2145,7 @@ html[data-theme="light"] article.card.covp>.md{background:#0b1220}
   <div class="chips"><button data-f="all" class="on">لك</button><button data-f="fw">المتابعون</button></div>
   <div class="stories" id="stories"></div>
   <div class="card compose"><div class="av" id="cav"></div><button class="f" id="composeBtn">ماذا يدور في ذهنك؟</button><button id="imgBtn" aria-label="صورة"><svg class="si"><use href="#i-image"/></svg></button></div>
-  <div id="qcard"></div><div id="xgc"></div><div id="pin"></div><div id="feed"></div>
+  <div id="fr"></div><div id="qcard"></div><div id="xgc"></div><div id="pin"></div><div id="feed"></div>
 </section>
 <section class="view" id="v-dir" hidden></section>
 <section class="view" id="v-reels" hidden></section>
@@ -5277,7 +5301,7 @@ function tagLabel(tg,c){
           (function(){var _pid=(/^ps_/.test(String(p.id))&&window.XPLPAGE)?window.XPLPAGE(String(p.id).slice(3),null):null;return _pid?'<div class="pp-row" id="ppStore" data-ppstore="'+E(_pid)+'" style="cursor:pointer"><svg class="si"><use href="#i-globe"/></svg><div><b>صفحة المتجر</b><small>بوستات وعروض ورسايل صاحب المكان</small></div></div>':''})()+'<div class="pp-row"><svg class="si"><use href="#i-compass"/></svg><div><b>العنوان</b><small>'+(p.ad?E(p.ad)+'، '+E(ct):'مش متاح في الدليل — تأكد قبل ما تروح')+'</small></div></div>'+
           '<div class="pp-row"><svg class="si"><use href="#i-phone"/></svg><div><b>التليفون</b><small dir="ltr">'+(p.ph?E(p.ph):'مش متاح')+'</small></div></div>'+
           '<div class="pp-row"><svg class="si"><use href="#i-clock"/></svg><div><b>المواعيد</b><small>'+(p.hr?E(p.hr):'مش متاحة في الدليل')+'</small></div></div>'+(p.ds?'<div class="pp-row"><svg class="si"><use href="#i-globe"/></svg><div><b>نبذة</b><small>'+E(p.ds)+'</small></div></div>':'')+(p.im&&p.im.length?'<div class="pp-photos">'+p.im.map(function(u){return '<img alt="" src="'+E(u)+'">'}).join('')+'</div>':'')+(p.u?'<div class="pp-pendbox">المكان ده اتضاف من صاحبه وبانتظار المراجعة. مش ظاهر للناس لحد ما يتراجع.</div>':'')+
-          '<div id="ppRev"></div>'+(src?'<div class="pp-row pp-src"><svg class="si"><use href="#i-globe"/></svg><div><b>المصدر</b><small><a href="'+E(src.u)+'" target="_blank" rel="noopener nofollow">'+E(src.n)+'</a> — البيانات من دليل عام ومحتاجة تأكيد ميداني.</small></div></div>':'')+
+          '<div id="ppMerch"></div><div id="ppRev"></div>'+(src?'<div class="pp-row pp-src"><svg class="si"><use href="#i-globe"/></svg><div><b>المصدر</b><small><a href="'+E(src.u)+'" target="_blank" rel="noopener nofollow">'+E(src.n)+'</a> — البيانات من دليل عام ومحتاجة تأكيد ميداني.</small></div></div>':'')+
         '</div>'+
       '</div>'+
       '<div class="pp-foot">'+
@@ -5287,6 +5311,19 @@ function tagLabel(tg,c){
       '</div>';
     d.hidden=false;
     document.body.style.overflow='hidden';
+    try{
+      var _mp=document.getElementById('ppMerch');
+      var _pgid=window.XPLPAGE?window.XPLPAGE(p.id,null):null;
+      if(_mp){
+        if(_pgid){var _pd=window.XPGINFO?window.XPGINFO(_pgid):null;var _own=_pd&&me&&String(_pd.uid)===String(me.id);
+          _mp.innerHTML='<button class="pp-merch" id="ppGoPg">'+(_own?'صفحة محلك — عدّلها':'صفحة المحل')+'</button>';
+          document.getElementById('ppGoPg').onclick=function(){closePlace();try{window.XPLOPEN&&window.XPLOPEN(_pgid)}catch(e){}};
+        } else if(me&&me.id){
+          _mp.innerHTML='<button class="pp-merch" id="ppClaim">أنا صاحب المكان — اعمل صفحة لمحلك</button>';
+          document.getElementById('ppClaim').onclick=function(){closePlace();try{window.XPLPGFORM&&window.XPLPGFORM({name:p.n,pl:p.id,addr:p.ad||'',ph:p.ph||''})}catch(e){}};
+        }
+      }
+    }catch(e){}
     $('#ppBack').onclick=closePlace;
     var _psh=$('#ppShare'); if(_psh)_psh.onclick=function(){ var _sid=String(p.id); if(_sid.indexOf('ps_')===0)_sid=_sid.slice(3); if(window.XPLSHARE)window.XPLSHARE(_sid,p.n) };
     var _pps=d.querySelector('[data-ppstore]'); if(_pps)_pps.onclick=function(){var _pg=_pps.getAttribute('data-ppstore'); if(window.XPLOPEN)window.XPLOPEN(_pg)};
@@ -5670,7 +5707,8 @@ function delDoc(col,id){return sb.from('docs').delete().eq('col',col).eq('id',id
 function pname(uid){if(uid===me.id)return me.name||'أنا';try{if(typeof N!=='undefined'&&N[uid]&&N[uid].name)return N[uid].name}catch(e){}return 'مستخدم'}
 function pcolor(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return ['#6a4cff','#e91e63','#2d88ff','#00a884','#ff9800','#8b5cf6'][h%6]}
 function avHtml(name,av,cls){const u=murl(av);if(u)return '<img class="'+cls+'" src="'+u+'" alt="">';
- return '<span class="'+cls+' pgx-avl" style="background:'+pcolor(name||'؟')+'">'+esc((name||'؟').trim()[0]||'؟')+'</span>'}
+ return '<span class="'+cls+' pgx-avl" style="background:'+pcolor(name||'؟')+'">'+esc(ini(name))+'</span>'}
+function ini(n){var t=String(n==null?'':n);for(var i=0;i<t.length;i++){var c=t.charAt(i);if(/[A-Za-z\u0621-\u064A\u066E-\u06D3]/.test(c))return c}return '•'}
 function ago(ts){const d=Date.now()-(ts||0);if(d<6e4)return 'الآن';if(d<36e5)return Math.floor(d/6e4)+' د';if(d<864e5)return Math.floor(d/36e5)+' س';return Math.floor(d/864e5)+' يوم'}
 const VMAX=50*1024*1024;let UPERR='';
 function mb(n){return (n/1048576).toFixed(1).replace(/\.0$/,'')}
@@ -5884,7 +5922,7 @@ function renderPageDetail(){
  let head='<div class="pgx-cover'+(cover?'':' nocv')+'" style="'+(cover?'background-image:url('+cover+')':'')+'"></div>'+
   '<div class="pgx-dhead">'+avHtml(p.name,p.av,'pgx-dav')+'<div><h2>'+esc(p.name)+vbn(cur.pg,'p','lg')+'</h2><small>'+esc(p.cat||'عام')+' · '+n+' متابع</small></div></div>'+
   '<div class="pgx-stats"><b>'+n+'</b> متابع · <b>'+Object.values(S.posts||{}).filter(function(x){return x.pg===cur.pg}).length+'</b> منشور · منذ '+esc(new Date(p.ts||Date.now()).toLocaleDateString('ar-EG',{month:'long',year:'numeric'}))+'</div>'+
-  (p.desc?'<p class="pgx-desc">'+esc(p.desc)+'</p>':'')+((D.pages[cur.pg]&&D.pages[cur.pg].uid===me.id)?vreqBoxHtml('p',cur.pg):'');
+  (p.desc?'<p class="pgx-desc">'+esc(p.desc)+'</p>':'')+pgMerchantHtml(p)+((D.pages[cur.pg]&&D.pages[cur.pg].uid===me.id)?vreqBoxHtml('p',cur.pg):'');
  let acts='<div class="pgx-dacts">';
  if(role==='owner'||role==='admin')acts+='<button class="pgx-btn" id="pgEdit">تعديل الصفحة</button>';
  acts+='<button class="pgx-btn" id="pgAdmins">المتابعون</button>';
@@ -5985,16 +6023,64 @@ function closeOv(){const o=$('#pgxOv');if(o)o.classList.remove('show')}
 let FAV=null,FCV=null;
 function fileRow(lbl,id){return '<div class="pgx-frow"><button type="button" data-file="'+id+'">📷 '+lbl+'</button><span id="'+id+'Name"></span></div>'}
 function catOptions(sel){return CATS.map(c=>'<option '+(c===sel?'selected':'')+'>'+c+'</option>').join('')}
+function pgTel(p){var v=String(p.ph||'').replace(/[^0-9]/g,'');if(!v)return null;return /^19\d{3}$/.test(v)?'tel:'+v:'tel:+2'+v.replace(/^0?/,'0')}
+function pgWa(p){var v=String(p.wa||p.ph||'').replace(/[^0-9]/g,'');if(!/^0?1\d{9}$/.test(v))return null;return 'https://wa.me/2'+v.replace(/^0?/,'0')+'?text='+encodeURIComponent('السلام عليكم، وصلت ليكم من Xocial بخصوص '+(p.name||''))}
+function pgPrice(v){var t=String(v==null?'':v).trim();if(!t)return '';var n=Number(t.replace(/[^0-9.]/g,''));if(!isFinite(n)||n<=0)return '';return (n%1?n.toFixed(2):String(n))+' ج.م'}
+function pgMerchantHtml(p){
+ let out='';
+ let rows='';
+ if(p.addr)rows+='<div class="pgi-row"><div><b>العنوان</b><small>'+esc(p.addr)+'</small></div></div>';
+ if(p.hrs)rows+='<div class="pgi-row"><div><b>المواعيد</b><small>'+esc(p.hrs)+'</small></div></div>';
+ if(rows)out+='<div class="pgi-box">'+rows+'</div>';
+ const tel=pgTel(p),wa=pgWa(p);
+ if(tel||wa)out+='<div class="pgi-acts">'+(tel?'<a href="'+esc(tel)+'"><svg class="si" style="width:17px;height:17px"><use href="#i-phone"/></svg>اتصال</a>':'')+(wa?'<a class="wa" href="'+esc(wa)+'" target="_blank" rel="noopener"><svg class="si" style="width:17px;height:17px"><use href="#i-send"/></svg>واتساب</a>':'')+'</div>';
+ const pr=(p.prods||[]).filter(function(x){return x&&x.n});
+ if(pr.length)out+='<div class="pgi-prods"><b>المنتجات والأسعار</b>'+pr.map(function(x){const pp=pgPrice(x.p);return '<div class="pgi-prod"><span>'+esc(x.n)+'</span>'+(pp?'<i>'+esc(pp)+'</i>':'<i style="color:var(--tx2)">السعر عند السؤال</i>')+'</div>'}).join('')+'</div>';
+ const im=(p.imgs||[]).filter(Boolean);
+ if(im.length)out+='<div class="pp-photos">'+im.map(function(u){return '<img alt="" src="'+esc(murl(u))+'" loading="lazy">'}).join('')+'</div>';
+ return out;
+}
+function pgProdRow(n,pp){
+ return '<div class="pf-prow"><input class="ppn" placeholder="اسم المنتج" value="'+esc(n||'')+'"><input class="ppp" inputmode="decimal" placeholder="السعر" value="'+esc(pp||'')+'"><button type="button" class="pf-del" aria-label="مسح">×</button></div>';
+}
+function pgProdsEditor(p){
+ const pr=(p&&p.prods)||[];
+ return '<div id="pfProds">'+pr.map(function(x){return pgProdRow(x.n,x.p)}).join('')+'</div>'+
+  '<button type="button" class="pgx-btn2" id="pfAddProd">+ أضف منتج</button>';
+}
+function pgReadProds(){
+ return [].slice.call(document.querySelectorAll('#pfProds .pf-prow')).map(function(r){
+  const a=r.querySelector('.ppn'),b=r.querySelector('.ppp');
+  return {n:(a&&a.value||'').trim(),p:(b&&b.value||'').trim()};
+ }).filter(function(x){return x.n});
+}
+function pgImgsEditor(p){
+ const im=(p&&p.imgs)||[];window.__pgImgs=im.slice();
+ return '<div class="pf-imgs" id="pfImgsBox">'+im.map(function(u,i){return '<span data-i="'+i+'"><img alt="" src="'+E(murl(u))+'"><button type="button" class="pf-imgx" data-i="'+i+'">×</button></span>'}).join('')+'</div>'+
+  '<input type="file" id="pfImgIn" accept="image/*" multiple style="font-size:12px">';
+}
 function pageForm(p,pre){
  FAV=null;FCV=null;
  openOv('<h3>'+(p?'تعديل الصفحة':'إنشاء صفحة جديدة')+'</h3>'+
   '<input id="pfName" placeholder="اسم الصفحة" value="'+(p?esc(p.name):'')+'">'+
   '<textarea id="pfDesc" placeholder="وصف الصفحة">'+(p?esc(p.desc||''):'')+'</textarea>'+
   '<label class="pgx-lbl">التصنيف</label><select id="pfCat">'+catOptions(p?p.cat:'عام')+'</select>'+
+  '<label class="pgx-lbl">العنوان</label><input id="pfAddr" placeholder="العنوان" value="'+(p?esc(p.addr||''):'')+'">'+
+  '<label class="pgx-lbl">تليفون</label><input id="pfPh" inputmode="tel" placeholder="01xxxxxxxxx" value="'+(p?esc(p.ph||''):'')+'">'+
+  '<label class="pgx-lbl">واتساب</label><input id="pfWa" inputmode="tel" placeholder="لو سيبتها فاضية بنستخدم التليفون" value="'+(p?esc(p.wa||''):'')+'">'+
+  '<label class="pgx-lbl">المواعيد</label><textarea id="pfHrs" placeholder="مثال: كل يوم من 9 الصبح لـ 11 بالليل، الجمعة أجازة">'+(p?esc(p.hrs||''):'')+'</textarea>'+
+  '<label class="pgx-lbl">المنتجات والأسعار</label>'+pgProdsEditor(p)+
+  '<label class="pgx-lbl">صور المحل</label>'+pgImgsEditor(p)+
   fileRow('صورة الصفحة','pfAv')+fileRow('صورة الغلاف','pfCv')+
   '<div class="pgx-orow"><button class="pgx-btn" id="pfSave">'+(p?'حفظ':'إنشاء')+'</button><button class="pgx-btn2" id="pfCancel">إلغاء</button></div>');
  $('#pfSave').dataset.pid=p?cur.pg:'';
- window.__pgPre=(!p&&pre)?pre:null; if(!p&&pre&&pre.name){var _pn=$('#pfName');if(_pn)_pn.value=pre.name}
+ window.__pgPre=(!p&&pre)?pre:null;
+ if(!p&&pre){if(pre.name){var _pn=$('#pfName');if(_pn)_pn.value=pre.name}
+  if(pre.addr){var _pa=$('#pfAddr');if(_pa)_pa.value=pre.addr}
+  if(pre.ph){var _pp2=$('#pfPh');if(_pp2)_pp2.value=pre.ph}}
+ var _ap=$('#pfAddProd');if(_ap)_ap.onclick=function(){var b=$('#pfProds');if(b)b.insertAdjacentHTML('beforeend',pgProdRow('',''))};
+ var _pb=$('#pfProds');if(_pb)_pb.onclick=function(e){var d=e.target.closest('.pf-del');if(d){var r=d.closest('.pf-prow');if(r)r.remove()}};
+ var _ib=$('#pfImgsBox');if(_ib)_ib.onclick=function(e){var d=e.target.closest('.pf-imgx');if(d){var i=+d.dataset.i;window.__pgImgs=(window.__pgImgs||[]).filter(function(_,k){return k!==i});var sp=d.closest('span');if(sp)sp.remove();}};
 }
 function groupForm(g){
  FAV=null;FCV=null;
@@ -6010,6 +6096,17 @@ async function savePage(pid){
  const name=($('#pfName').value||'').trim();if(!name){toast('اكتب اسم الصفحة');return}
  const d=pid?{...D.pages[pid]}:{uid:me.id,ts:Date.now()};
  d.name=name;d.desc=($('#pfDesc').value||'').trim();d.cat=$('#pfCat').value;
+ const gv=function(id){const el=$('#'+id);return el?String(el.value||'').trim():''};
+ d.addr=gv('pfAddr');d.ph=gv('pfPh');d.wa=gv('pfWa')||d.ph;d.hrs=gv('pfHrs');
+ d.prods=pgReadProds();
+ d.imgs=(window.__pgImgs||[]).slice();
+ const _fi=$('#pfImgIn');
+ if(_fi&&_fi.files&&_fi.files.length){
+  for(const f of [].slice.call(_fi.files)){
+   try{const r=await upMedia(f);if(r&&r.id)d.imgs.push(r.id)}catch(e){}
+  }
+  window.__pgImgs=d.imgs.slice();
+ }
  if(!pid&&window.__pgPre&&window.__pgPre.pl)d.pl=String(window.__pgPre.pl);
  if(FAV){const r=await upMedia(FAV);if(r)d.av=r.id}
  if(FCV){const r=await upMedia(FCV);if(r)d.cv=r.id}
@@ -8069,6 +8166,53 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
 .xgc .xgci span{font-size:11.5px;color:var(--tx2);line-height:1.5;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .xgc .xgall{margin-top:9px;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--br);background:none;color:var(--tx);font-size:12.5px;font-weight:700;font-family:inherit}
 </style>
+
+<style>
+.f60{padding:14px;display:flex;flex-direction:column;gap:9px}
+.f60h{display:flex;flex-direction:column;gap:4px;margin-bottom:2px}
+.f60h b{font-size:16px;font-weight:800}
+.f60h span{font-size:12.5px;color:var(--tx2);line-height:1.6}
+.f60a{display:flex;gap:11px;align-items:center;text-align:start;width:100%;padding:11px 12px;border-radius:13px;border:1px solid var(--line);background:var(--card2);color:var(--tx);font:inherit}
+.f60a .f60i{flex:0 0 34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(79,124,255,.14);color:var(--bl);font-size:15px;font-weight:800}
+.f60a span{min-width:0}
+.f60a b{display:block;font-size:13.5px;font-weight:800}
+.f60a i{display:block;font-style:normal;font-size:11.5px;color:var(--tx2);line-height:1.55;margin-top:2px}
+.f60a:active{opacity:.75}
+</style>
+
+<script>
+/* first60-marker: أول 60 ثانية — بدل ما الفيد يبقى فاضي */
+(function(){
+  var OFFP="2fee73a9e20e4c778b170e004d805296";
+  function box(){return document.getElementById("fr")}
+  function feedN(){var f=document.getElementById("feed");if(!f)return 0;return f.querySelectorAll("article[data-id],.pgx-feedcard").length}
+  function isFollowing(){
+    try{var pgm=(window.D&&D.pgm)||{};for(var k in pgm){if(String(k).indexOf(OFFP+"_")===0)return true}}catch(e){}
+    try{if(localStorage.getItem("f60fol")==="1")return true}catch(e){}
+    return false
+  }
+  function clear(){var b=box();if(b&&b.innerHTML)b.innerHTML=""}
+  function render(){
+    var b=box();if(!b)return;
+    var lv=document.getElementById("login");
+    if(lv&&!lv.hidden)return clear();
+
+    if(feedN()>=3)return clear();
+    var fol=isFollowing();
+    b.innerHTML='<div class="card f60">'+
+      '<div class="f60h"><b>أهلاً بيك في Xocial</b><span>الفيد لسه فاضي لأنك مش متابع حد. اختار من هنا وابدأ.</span></div>'+
+      '<button class="f60a" id="f60Dir"><span class="f60i">◎</span><span><b>دليل الأماكن</b><i>أكتر من 64 ألف مكان في مصر — مطاعم وصيدليات ومحلات وكل حاجة قريبة منك</i></span></button>'+
+      (fol?'':'<button class="f60a" id="f60Pg"><span class="f60i">★</span><span><b>تابع الصفحة الرسمية</b><i>أخبار التطبيق وأي جديد ينزل الأول</i></span></button>')+
+      '<button class="f60a" id="f60Post"><span class="f60i">✎</span><span><b>اكتب أول بوست ليك</b><i>قول للناس مين أنت</i></span></button>'+
+      '</div>';
+    var d=document.getElementById("f60Dir");if(d)d.onclick=function(){try{window.go("dir")}catch(e){}};
+    var g=document.getElementById("f60Pg");if(g)g.onclick=function(){g.disabled=true;try{localStorage.setItem("f60fol","1")}catch(e){};try{var t=document.createElement("button");t.setAttribute("data-pgf",OFFP);t.style.display="none";document.body.appendChild(t);t.click();setTimeout(function(){t.remove();render()},1200)}catch(e){}};
+    var po=document.getElementById("f60Post");if(po)po.onclick=function(){var c=document.getElementById("composeBtn");if(c)c.click()};
+  }
+  window.__f60=render;
+  setInterval(render,1500);
+})();
+</script>
 
 <script>
 /* xgc-card-marker: أماكن النهارده في محافظتك */
