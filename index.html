@@ -5722,6 +5722,10 @@ window.XPLLINK=function(pid,placeId){
  try{const p=D.pages[pid];if(!p||!placeId)return false;if(String(p.pl||'')===String(placeId))return false;
   p.pl=String(placeId);try{putDoc('pg',pid,p).catch(function(){})}catch(e){};return true}catch(e){return false}
 };
+window.XPLMYPG=function(uid){
+ try{const out=[];for(const k of Object.keys(D.pages)){const p=D.pages[k];if(p&&String(p.uid||'')===String(uid))out.push({id:k,name:p.name||'',ts:p.ts||0})}
+  out.sort(function(a,b){return b.ts-a.ts});return out}catch(e){return []}
+};
 window.XPLOPEN=function(pid){try{return openPageById(pid)}catch(e){return false}};
 window.XPLPGFORM=function(pre){try{pageForm(null,pre||null)}catch(e){}};
 window.XPLOV=function(html){try{openOv(html)}catch(e){}};
@@ -7482,10 +7486,31 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   }
   function pgBtnFor(p){
     try{
-      var pid=(window.XPLPAGE&&me)?window.XPLPAGE(p.id,me.id):null;
+      var pid=(window.XPLPAGE)?window.XPLPAGE(p.id,null):null;
       if(pid) return '<button data-mppg="'+E(p.id)+'">صفحة المتجر</button>';
+      var own=(window.XPLMYPG&&me)?window.XPLMYPG(me.id):[];
+      if(own&&own.length) return '<button data-mppick="'+E(p.id)+'">اربط صفحة المتجر</button>';
       return '<button data-mpnew="'+E(p.id)+'">أنشئ صفحة المتجر</button>';
     }catch(e){return ''}
+  }
+  function pgPick(placeId){
+    var own=(window.XPLMYPG&&me)?window.XPLMYPG(me.id):[];
+    var nm=''; for(var i=0;i<MY.length;i++)if(String(MY[i].id)===String(placeId))nm=MY[i].name||'';
+    var list=own.map(function(o){return '<button class="mpcard" style="text-align:right;width:100%;margin-bottom:8px" data-pickpg="'+E(o.id)+'" data-pickpl="'+E(placeId)+'"><div class="nm">'+E(o.name||'صفحة')+'</div></button>'}).join('');
+    if(!window.XPLOV) return;
+    window.XPLOV('<h3>صفحة المتجر</h3>'+
+      '<div style="font-size:12.5px;color:var(--tx2);line-height:1.9;margin-bottom:10px">اختار صفحة تبقى واجهة «'+E(nm||'المكان')+'» في الدليل، أو اعمل صفحة جديدة.</div>'+
+      (list||'')+
+      '<div class="pgx-orow"><button class="pgx-btn" id="pgPickNew">صفحة جديدة</button><button class="pgx-btn2" id="pgPickCancel">إلغاء</button></div>');
+    var cn=el('pgPickCancel'); if(cn)cn.onclick=function(){window.XPLCV()};
+    var nw=el('pgPickNew'); if(nw)nw.onclick=function(){ if(window.XPLCV)window.XPLCV(); if(window.XPLPGFORM)window.XPLPGFORM({name:nm,pl:String(placeId)}) };
+    document.querySelectorAll('[data-pickpg]').forEach(function(b){b.onclick=function(){
+      var pid=b.getAttribute('data-pickpg'), pl=b.getAttribute('data-pickpl');
+      if(window.XPLLINK)window.XPLLINK(pid,pl);
+      if(window.XPLCV)window.XPLCV();
+      toast('اتربطت بالمكان ✓');
+      if(window.XPLOPEN)window.XPLOPEN(pid);
+    }});
   }
   function subLine(p){
     var pl=String((p&&p.plan)||'free');
@@ -7528,6 +7553,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       if(window.XPLLINK)window.XPLLINK(pid,id);
       if(window.XPLOPEN)window.XPLOPEN(pid);
     }});
+    box.querySelectorAll('[data-mppick]').forEach(function(b){b.onclick=function(){pgPick(b.getAttribute('data-mppick'))}});
     box.querySelectorAll('[data-mpnew]').forEach(function(b){b.onclick=function(){
       var id=b.getAttribute('data-mpnew'), row=null;
       for(var i=0;i<MY.length;i++)if(String(MY[i].id)===String(id))row=MY[i];
