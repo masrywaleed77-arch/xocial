@@ -8103,7 +8103,8 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
     var n=0;(function set(){var s=document.getElementById("dirCity");
       if(!s){if(n++<25)return setTimeout(set,60);return}
       s.value=code;s.dispatchEvent(new Event("change",{bubbles:true}));
-      if(q){var qi=document.getElementById("dirQ");if(qi){qi.value=q;qi.dispatchEvent(new Event("input",{bubbles:true}))}}})()}
+      var qi=document.getElementById("dirQ");
+      if(qi){var nv=q||"";if(qi.value!==nv){qi.value=nv;qi.dispatchEvent(new Event("input",{bubbles:true}))}}})()}
   function shell(inner){var b=document.getElementById("xgc");if(!b)return;b.innerHTML='<div class="card xgc">'+inner+'</div>'}
   function bind(code){
     var b=document.getElementById("xgc");if(!b)return;
