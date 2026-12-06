@@ -4705,7 +4705,7 @@ window.XV=xvOpen; /* للاختبار */
             try{['dir-data1.js','dir-data2.js'].forEach(function(fn){if(document.querySelector('script[data-xd="'+fn+'"]'))return;var sc=document.createElement('script');sc.src=fn;sc.async=true;sc.setAttribute('data-xd',fn);sc.onload=function(){try{if(window.__dirEnsure)window.__dirEnsure()}catch(e){};try{if(window.dirSearch&&document.querySelector('#srq'))window.srRes(1)}catch(e){}};document.head.appendChild(sc);});}catch(e){}
             var wq=q.value,wt=0;
             var wh=document.createElement('div');wh.className='card xsrp-w';wh.style.color='var(--tx2)';wh.style.fontSize='12px';wh.textContent='بيدوّر في الأماكن…';r.appendChild(wh);
-            var wi=setInterval(function(){wt++;var have=(typeof window.dirSearch==='function')&&window.dirSearch(wq).length>0;if(!have&&wt<120)return;clearInterval(wi);var hh=r.querySelector('.xsrp-w');if(hh)hh.remove();var qq=document.querySelector('#srq');if(qq&&qq.value.trim()===wq&&window.dirSearch)window.srRes(1);},500);
+            var wi=setInterval(function(){wt++;var have=(typeof window.dirSearch==='function')&&window.dirSearch(wq).length>0;var qq=document.querySelector('#srq');if(qq&&qq.value.trim()!==wq){clearInterval(wi);return}if(!have){if(wt<120)return;clearInterval(wi);var hh0=r.querySelector('.xsrp-w');if(hh0)hh0.remove();return}clearInterval(wi);var hh=r.querySelector('.xsrp-w');if(hh)hh.remove();try{window.srRes(1)}catch(e){}},500);
           }
           return;
         }
