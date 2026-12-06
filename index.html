@@ -5805,6 +5805,7 @@ async function loadAll(){
  Object.values(D.gcm).forEach(c=>uids.add(c.uid));
  try{if(typeof need==='function')await need([...uids])}catch(e){}
  D.loaded=true;
+    try{var _m=location.search.match(/[?&]gr=([a-z0-9]+)/i);if(_m&&_m[1]){go('groups');cur.gr=_m[1];go('group');renderGroupDetail()}}catch(e){}
  if(DEMO){await seed();try{D.pages.pg1.cv='democv1';D.pages.pg2.cv='democv2'}catch(e){}}
 if(DEMO){['u:00000000-0000-4000-8000-0000000000a1','u:00000000-0000-4000-8000-0000000000b2','p:pg1','pl:fk100113','pl:osmn570069165'].forEach(function(k){VFY.add(k)})}else{vfyLoad()}
 if(DEMO){ISADM=true;window.__IS_ADMIN=true;VREQ['vd1']={id:'vd1',target:'u:00000000-0000-4000-8000-0000000000c3',kind:'u',uid:'00000000-0000-4000-8000-0000000000c3',st:'pending',ts:Date.now()-36e5};VREQ['vd2']={id:'vd2',target:'p:pg2',kind:'p',uid:me.id,st:'pending',ts:Date.now()-72e5};VREQ['vd3']={id:'vd3',target:'pl:fk173',kind:'pl',uid:'00000000-0000-4000-8000-0000000000a1',st:'pending',ts:Date.now()-108e5};VREQ['vd4']={id:'vd4',target:'u:00000000-0000-4000-8000-0000000000a1',kind:'u',uid:'00000000-0000-4000-8000-0000000000a1',st:'approved',ts:Date.now()-864e5*2,by:me.id,tsx:Date.now()-864e5*2+36e5};vreqMenuSync()}else{vreqLoad()}
@@ -6038,7 +6039,8 @@ function renderGroupDetail(){
  if(role==='owner')acts+='<button class="pgx-btn" id="grMembers">الأعضاء</button><button class="pgx-btn2 pgx-danger" id="grDelete">حذف الجروب</button>';
  else if(st==='ok'||canManageGroup(cur.gr))acts+='<button class="pgx-btn" id="grMembers">الأعضاء</button>';
  if(canManageGroup(cur.gr)&&pend.length)acts+='<button class="pgx-btn" id="grReqs">طلبات الانضمام ('+pend.length+')</button>';
- if(st==='ok')acts+='<button class="pgx-btn2" data-grlv="'+cur.gr+'">خروج من الجروب</button>';
+ acts+='<button class="pgx-btn2" data-grshare="'+cur.gr+'">مشاركة الجروب</button>';
+    if(st==='ok')acts+='<button class="pgx-btn2" data-grlv="'+cur.gr+'">خروج من الجروب</button>';
  else if(st==='pending')acts+='<button class="pgx-btn2" data-grlv="'+cur.gr+'">إلغاء الطلب</button>';
  else if(!st&&g.priv==='private')acts+='<button class="pgx-btn" data-grj="'+cur.gr+'">طلب انضمام</button>';
  else if(!st)acts+='<button class="pgx-btn" data-grj="'+cur.gr+'">انضمام</button>';
@@ -6064,7 +6066,15 @@ async function joinGroup(gid){
  await putDoc('gm',k,d);D.gm[k]=d;
  if(g.priv==='private'){try{var pj0=JSON.parse(localStorage.getItem('xs_pj')||'{}');pj0[gid]=Date.now();localStorage.setItem('xs_pj',JSON.stringify(pj0))}catch(e){}}toast(g.priv==='private'?'اتبعت طلب الانضمام':'انضممت للجروب');snd2('send');rerender();
 }
-async function leaveGroup(gid){
+function grShare(gid){
+    try{
+      var link=location.origin+location.pathname+'?gr='+gid;
+      if(navigator.share){navigator.share({title:'جروب على Xocial',url:link}).catch(function(){});return}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(function(){toast('تم نسخ لينك الجروب')},function(){prompt('انسخ لينك الجروب',link)});return}
+      prompt('انسخ لينك الجروب',link)
+    }catch(e){}
+  }
+  async function leaveGroup(gid){
  const k=gid+'_'+kk(me.id);
  if(D.gm[k]){await delDoc('gm',k);delete D.gm[k];toast('خرجت من الجروب')}
  rerender();
@@ -6300,6 +6310,7 @@ function bind(){
   else if(x=t.closest('[data-pguf]')){await toggleFollowPage(x.dataset.pguf)}
   else if(x=t.closest('[data-grj]')){await joinGroup(x.dataset.grj)}
   else if(x=t.closest('[data-grlv]')){await leaveGroup(x.dataset.grlv)}
+    else if(x=t.closest('[data-grshare]')){grShare(x.dataset.grshare)}
   else if(x=t.closest('[data-cpk]')){const cmp=x.closest('.cmp');const r=cmp&&cmp.querySelector('.cmrxs');if(r)r.hidden=!r.hidden}
   else if(x=t.closest('[data-ce]')){await reactComment(x.dataset.ce,x.dataset.g==='1',x.dataset.e)}
   else if(x=t.closest('[data-cmt]')){const pid2=x.dataset.cmt;CMOPEN[pid2]=!CMOPEN[pid2];const card=x.closest('.pgx-post');const list=card&&card.querySelector('.pgx-cms');if(list){list.hidden=!CMOPEN[pid2];if(CMOPEN[pid2]){const inp=card.querySelector('.pgx-cmrow input');inp&&inp.focus()}}}
