@@ -4700,13 +4700,36 @@ window.XV=xvOpen; /* للاختبار */
         var q=document.querySelector('#srq'),r=document.querySelector('#srr');if(!q||!r||!window.dirSearch)return;
         var list=window.dirSearch(q.value);
         if(!list.length){
-          {
-            try{if(!window.XDIR1&&window.__dirEnsure)window.__dirEnsure()}catch(e){}
-            try{['dir-data1.js','dir-data2.js'].forEach(function(fn){if(document.querySelector('script[data-xd="'+fn+'"]'))return;var sc=document.createElement('script');sc.src=fn;sc.async=true;sc.setAttribute('data-xd',fn);sc.onload=function(){try{if(window.__dirEnsure)window.__dirEnsure()}catch(e){};try{if(window.dirSearch&&document.querySelector('#srq'))window.srRes(1)}catch(e){}};document.head.appendChild(sc);});}catch(e){}
-            var wq=q.value,wt=0;
-            var wh=document.createElement('div');wh.className='card xsrp-w';wh.style.color='var(--tx2)';wh.style.fontSize='12px';wh.textContent='بيدوّر في الأماكن…';r.appendChild(wh);
-            var wi=setInterval(function(){wt++;var have=(typeof window.dirSearch==='function')&&window.dirSearch(wq).length>0;var qq=document.querySelector('#srq');if(qq&&qq.value.trim()!==wq){clearInterval(wi);return}if(!have){if(wt<120)return;clearInterval(wi);var hh0=r.querySelector('.xsrp-w');if(hh0)hh0.remove();return}clearInterval(wi);var hh=r.querySelector('.xsrp-w');if(hh)hh.remove();try{window.srRes(1)}catch(e){}},500);
-          }
+          var wq=q.value;
+          var wh=document.createElement('div');wh.className='card xsrp-w';wh.style.color='var(--tx2)';wh.style.fontSize='12px';wh.textContent='بيدوّر في الأماكن…';r.appendChild(wh);
+          (function(){
+            var k=1;
+            function paint(res){
+              var hh=r.querySelector('.xsrp-w');if(hh)hh.remove();
+              if(!res.length)return;
+              var bx=document.createElement('div');bx.className='xsrp';
+              var hd=document.createElement('div');hd.className='card';var bb=document.createElement('b');bb.textContent='أماكن';hd.appendChild(bb);bx.appendChild(hd);
+              res.forEach(function(pp){
+                var bt=document.createElement('button');bt.className='xsrp-i';bt.type='button';bt.dataset.pid=pp.id;
+                var nn=document.createElement('b');nn.textContent=pp.name;
+                var ss=document.createElement('small');ss.textContent=(window.xqCat?xqCat(pp.cat):'')+' · '+(window.xqGov?xqGov(pp.gov):'');
+                bt.appendChild(nn);bt.appendChild(ss);bx.appendChild(bt);
+              });
+              r.appendChild(bx);
+            }
+            function step(){
+              if(k>4){var hh=r.querySelector('.xsrp-w');if(hh)hh.remove();return}
+              if(!window.xqLoad){var hh2=r.querySelector('.xsrp-w');if(hh2)hh2.remove();return}
+              window.xqLoad(k,function(){
+                var qq=document.querySelector('#srq');
+                if(!qq||qq.value.trim()!==wq){var hh3=r.querySelector('.xsrp-w');if(hh3)hh3.remove();return}
+                var res=window.xqSearch?window.xqSearch(wq):[];
+                if(res.length){paint(res);return}
+                k++;step();
+              });
+            }
+            step();
+          })();
           return;
         }
         var no=r.querySelector('.card[style*="tx2"]');if(no&&/مفيش نتائج/.test(no.textContent))no.remove();
@@ -8370,5 +8393,47 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
 })();
 </script>
 
+<script id="xq-idx">
+(function(){
+  var CAT={food:'مطاعم',cafe:'كافيهات',pharm:'صيدليات',clinic:'عيادات',shop:'محلات',hotel:'فنادق',fuel:'بنزينات',school:'مدارس',fun:'ترفيه',gov:'حكومة',craft:'صنايعية',service:'خدمات',other:'غير مصنف'};
+  var GOV={cai:'القاهرة',giz:'الجيزة',alx:'الإسكندرية',red:'البحر الأحمر',ssi:'جنوب سيناء',dak:'الدقهلية',shr:'الشرقية',asw:'أسوان',qal:'القليوبية',lux:'الأقصر',soh:'سوهاج',mat:'مطروح',beh:'البحيرة',asy:'أسيوط',dam:'دمياط',gha:'الغربية',min:'المنيا',suz:'السويس',mon:'المنوفية',qen:'قنا',bns:'بني سويف',wad:'الوادي الجديد',pts:'بورسعيد',kfs:'كفر الشيخ',fay:'الفيوم',ism:'الإسماعيلية',nsi:'شمال سيناء',ram:'الغربية',msh:'مطروح'};
+  window.xqCat=function(c){return CAT[c]||''};
+  window.xqGov=function(g){return GOV[g]||''};
+  var data={},loading={};
+  function norm(t){return window.xnorm?xnorm(t):String(t||'').toLowerCase()}
+  function parse(k){
+    var raw=window['XQ'+k];if(!raw)return false;
+    var arr=[],gov='';
+    raw.split('\n').forEach(function(line){
+      if(!line)return;
+      if(line.charAt(0)==='#'){gov=line.slice(1);return}
+      var f=line.split('\t');if(f.length<3)return;
+      var c=f[0].charAt(0),id=f[0].slice(1);
+      var full=c==='n'?'osmn'+id:(c==='v'?'ov'+id:(c==='k'?'fk'+id:id));
+      arr.push({id:full,cat:f[1],name:f[2],gov:gov,x:norm(f[2]+' '+(CAT[f[1]]||'')+' '+(GOV[gov]||''))});
+    });
+    data[k]=arr;return true;
+  }
+  window.xqLoad=function(k,cb){
+    if(data[k]){if(cb)cb();return}
+    if(loading[k]){loading[k].push(cb);return}
+    loading[k]=[cb];
+    var sc=document.createElement('script');sc.async=true;sc.src='xq'+k+'.js';
+    sc.onload=function(){try{parse(k)}catch(e){};var c=loading[k]||[];loading[k]=null;c.forEach(function(f){try{if(f)f()}catch(e){}})};
+    sc.onerror=function(){loading[k]=null;if(cb)cb()};
+    document.head.appendChild(sc);
+  };
+  window.xqSearch=function(q){
+    var n=norm(q);if(!n||n.length<2)return[];
+    var out=[];
+    for(var k=1;k<=4;k++){
+      var a=data[k];if(!a)continue;
+      for(var i=0;i<a.length&&out.length<8;i++){if(a[i].x.indexOf(n)>-1)out.push(a[i])}
+      if(out.length>=8)break;
+    }
+    return out;
+  };
+})();
+</script>
 </body>
 </html>
