@@ -5805,7 +5805,6 @@ async function loadAll(){
  Object.values(D.gcm).forEach(c=>uids.add(c.uid));
  try{if(typeof need==='function')await need([...uids])}catch(e){}
  D.loaded=true;
-    try{var _m=location.search.match(/[?&]gr=([a-z0-9]+)/i);if(_m&&_m[1]){go('groups');cur.gr=_m[1];go('group');renderGroupDetail()}}catch(e){}
  if(DEMO){await seed();try{D.pages.pg1.cv='democv1';D.pages.pg2.cv='democv2'}catch(e){}}
 if(DEMO){['u:00000000-0000-4000-8000-0000000000a1','u:00000000-0000-4000-8000-0000000000b2','p:pg1','pl:fk100113','pl:osmn570069165'].forEach(function(k){VFY.add(k)})}else{vfyLoad()}
 if(DEMO){ISADM=true;window.__IS_ADMIN=true;VREQ['vd1']={id:'vd1',target:'u:00000000-0000-4000-8000-0000000000c3',kind:'u',uid:'00000000-0000-4000-8000-0000000000c3',st:'pending',ts:Date.now()-36e5};VREQ['vd2']={id:'vd2',target:'p:pg2',kind:'p',uid:me.id,st:'pending',ts:Date.now()-72e5};VREQ['vd3']={id:'vd3',target:'pl:fk173',kind:'pl',uid:'00000000-0000-4000-8000-0000000000a1',st:'pending',ts:Date.now()-108e5};VREQ['vd4']={id:'vd4',target:'u:00000000-0000-4000-8000-0000000000a1',kind:'u',uid:'00000000-0000-4000-8000-0000000000a1',st:'approved',ts:Date.now()-864e5*2,by:me.id,tsx:Date.now()-864e5*2+36e5};vreqMenuSync()}else{vreqLoad()}
@@ -6067,12 +6066,14 @@ async function joinGroup(gid){
  if(g.priv==='private'){try{var pj0=JSON.parse(localStorage.getItem('xs_pj')||'{}');pj0[gid]=Date.now();localStorage.setItem('xs_pj',JSON.stringify(pj0))}catch(e){}}toast(g.priv==='private'?'اتبعت طلب الانضمام':'انضممت للجروب');snd2('send');rerender();
 }
 function grShare(gid){
-    try{
-      var link=location.origin+location.pathname+'?gr='+gid;
-      if(navigator.share){navigator.share({title:'جروب على Xocial',url:link}).catch(function(){});return}
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(function(){toast('تم نسخ لينك الجروب')},function(){prompt('انسخ لينك الجروب',link)});return}
-      prompt('انسخ لينك الجروب',link)
-    }catch(e){}
+    var link=location.origin+location.pathname+'?gr='+gid;
+    function done(){try{toast('تم نسخ لينك الجروب')}catch(e){}}
+    function copy(){
+      try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(done,function(){try{prompt('انسخ لينك الجروب',link)}catch(e){}});return}}catch(e){}
+      try{prompt('انسخ لينك الجروب',link)}catch(e){}
+    }
+    try{if(navigator.share){navigator.share({title:'جروب على Xocial',url:link}).then(function(){},function(){copy()});return}}catch(e){}
+    copy();
   }
   async function leaveGroup(gid){
  const k=gid+'_'+kk(me.id);
@@ -6712,10 +6713,38 @@ function rlBind(){
 }
 window.XReelsDbg=function(){return RL.items.map(i=>i.id)};
 
+async function openGroupDeepLink(gid){
+ try{
+  if(!gid)return false;
+  if(!D.loaded){try{await loadAll()}catch(e){}}
+  if(!D.groups[gid])return false;
+  cur.gr=gid;go('groups');go('group');renderGroupDetail();
+  var el=document.getElementById('grDetail');
+  return !!(el&&el.innerHTML.length>50);
+ }catch(e){return false}
+}
 rlBind();
-return{loadAll:loadAll,reels:{show:rlShow,stop:rlStop},rerender:rerender,renderGroups:renderGroups,renderPages:renderPages,grReqBox:grReqBox,loadReq:loadReq};
+return{loadAll:loadAll,reels:{show:rlShow,stop:rlStop},rerender:rerender,renderGroups:renderGroups,renderPages:renderPages,grReqBox:grReqBox,loadReq:loadReq,openGroupDeepLink:openGroupDeepLink};
 })();
 
+</script>
+<script id="grdeep-js">
+/* v172: فتح لينك جروب مباشر */
+(function(){
+ try{
+  var m=location.search.match(/[?&]gr=([a-z0-9]+)/i); if(!m||!m[1])return;
+  var gid=m[1],tries=0;
+  function ok(){var v=document.getElementById('v-group');var d=document.getElementById('grDetail');return !!(v&&!v.hidden&&d&&d.innerHTML.length>50)}
+  function attempt(){
+   tries++;
+   try{
+    if(!window.XPages||!XPages.openGroupDeepLink)return;
+    XPages.openGroupDeepLink(gid).then(function(){if(!ok()&&tries<10)setTimeout(attempt,700)},function(){if(tries<10)setTimeout(attempt,700)});
+   }catch(e){if(tries<10)setTimeout(attempt,700)}
+  }
+  setTimeout(attempt,900);
+ }catch(e){}
+})();
 </script>
 <script id="profx-js">
 /* ===== v70: منطق البروفايل الجديد (هيدر زجاجي + ميتا + شوكيس + أقسام) ===== */
