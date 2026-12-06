@@ -4704,7 +4704,7 @@ window.XV=xvOpen; /* للاختبار */
             try{if(window.__dirEnsure)window.__dirEnsure()}catch(e){}
             var wq=q.value,wt=0;
             var wh=document.createElement('div');wh.className='card xsrp-w';wh.style.color='var(--tx2)';wh.style.fontSize='12px';wh.textContent='بيدوّر في الأماكن…';r.appendChild(wh);
-            var wi=setInterval(function(){wt++;if(!window.XDIR1&&wt<45)return;clearInterval(wi);var hh=r.querySelector('.xsrp-w');if(hh)hh.remove();var qq=document.querySelector('#srq');if(qq&&qq.value.trim()===wq&&window.dirSearch)window.srRes(1);},400);
+            var wi=setInterval(function(){wt++;var have=(typeof window.dirSearch==='function')&&window.dirSearch(wq).length>0;if(!have&&wt<120)return;clearInterval(wi);var hh=r.querySelector('.xsrp-w');if(hh)hh.remove();var qq=document.querySelector('#srq');if(qq&&qq.value.trim()===wq&&window.dirSearch)window.srRes(1);},500);
           }
           return;
         }
