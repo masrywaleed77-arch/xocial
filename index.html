@@ -723,6 +723,12 @@ header .xprev{display:none!important}
 #xv .xvs{background:linear-gradient(135deg,#4db6a6,#8f7bd8);color:#fff;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;cursor:pointer}
 
 /* v85.15 — شريط تفعيل الإشعارات */
+.pwaBar{margin:10px 12px;padding:12px 14px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(77,182,166,.08);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pwaBar .pb-t{flex:1;display:flex;flex-direction:column;gap:3px;min-width:170px}
+.pwaBar .pb-t b{font-size:14px}
+.pwaBar .pb-t small{color:var(--tx2);font-size:12px;line-height:1.7}
+.pwaBar button{border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:11px;padding:8px 12px;font:inherit;font-size:12.5px}
+.pwaBar button.pri{background:#4db6a6;border-color:transparent;color:#04120f;font-weight:700}
 .pushbar{margin:10px 12px;padding:12px 14px;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:rgba(77,182,166,.06);display:flex;align-items:center;gap:10px}
 .pushbar .pb-t{flex:1;display:flex;flex-direction:column;gap:3px}
 .pushbar .pb-t b{font-size:14px}
@@ -1040,6 +1046,8 @@ html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none}
 #pp .pp-hero{position:relative;height:186px;background:linear-gradient(135deg,var(--c,#334155),#0b1220);overflow:hidden;width:100%}
 #pp .pp-hero img{width:100%;height:100%;object-fit:cover;display:block}
 #pp .pp-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,7,18,.42) 0%,transparent 38%,rgba(3,7,18,.72) 100%)}
+#pp .pp-share{position:absolute;inset-inline-end:12px;top:12px;z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(6,10,20,.55);backdrop-filter:blur(8px);border:0;color:#fff;display:grid;place-items:center}
+#pp .pp-share .si{width:20px;height:20px}
 #pp .pp-back{position:absolute;inset-inline-start:12px;top:12px;z-index:3;width:38px;height:38px;border-radius:50%;background:rgba(6,10,20,.55);backdrop-filter:blur(8px);border:0;color:#fff;display:grid;place-items:center}
 #pp .pp-back .si{width:20px;height:20px}
 #pp .pp-hname{position:absolute;inset-inline:14px;bottom:12px;z-index:3;color:#fff}
@@ -2334,7 +2342,7 @@ function sendCm(id,v){OPEN.add(id);const d={pid:id,uid:me.id,x:v,ts:Date.now()};
 function setTheme(v){try{localStorage.setItem('xtheme',v)}catch(e){}document.documentElement.dataset.theme=v==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):v}
 function themeMi(){const l=document.documentElement.dataset.theme==='light',b=$('#theme');if(b)b.innerHTML='<em><svg class="si s20"><use href="#i-'+(l?'moon':'sun')+'"></use></svg></em>'+(l?'الوضع الليلي':'الوضع النهاري')}
 try{setTheme(localStorage.getItem('xtheme')||'dark');themeMi()}catch(e){}
-async function openPermalink(){let m='';try{m=sessionStorage.getItem('xpost')||'';sessionStorage.removeItem('xpost')}catch(e){}m=m||location.hash;const y=/^#page=([\w-]{1,120})$/.exec(m);if(y){const _pid=y[1];let _ok=false;for(let _i=0;_i<24&&!_ok;_i++){try{_ok=!!(window.PGMSG&&PGMSG.open&&PGMSG.open(_pid))}catch(e){_ok=false}if(!_ok)await new Promise(function(r){setTimeout(r,200)})}if(!_ok){toast('الصفحة غير متاحة أو اتحذفت');return}[300,800,1400,2100,3000,4000].forEach(function(d){setTimeout(function(){try{const _b=document.querySelector('#pgBack');if((!_b||!_b.getClientRects().length)&&window.PGMSG)PGMSG.open(_pid)}catch(e){}},d)});return}const x=/^#post=([\w-]{1,120})$/.exec(m);if(!x)return;const id=x[1];if(!S.posts[id]){const r=await sb.from('docs').select('id,data').eq('col','posts').eq('id',id).limit(1);if(r.data&&r.data[0])S.posts[id]=r.data[0].data}if(!S.posts[id]){toast('المنشور غير متاح أو اتحذف');return}PIN=id;need([S.posts[id].uid]);go('home')}
+async function openPermalink(){let m='';try{m=sessionStorage.getItem('xpost')||'';sessionStorage.removeItem('xpost')}catch(e){}m=m||location.hash;const ypl=/^#place=([\w-]{1,80})$/.exec(m);if(ypl){const _pid2='ps_'+ypl[1];let _found=false;for(let _i=0;_i<40&&!_found;_i++){try{_found=!!(window.dirName&&window.dirName(_pid2))}catch(e){}if(!_found){try{const _xa=window.XPLACES||[];for(let _j=0;_j<_xa.length;_j++){if(_xa[_j].id===_pid2){_found=true;break}}}catch(e){}}if(!_found)await new Promise(function(r){setTimeout(r,200)})}try{window.dirOpenPlace(_pid2)}catch(e){}setTimeout(function(){try{const _pp=document.getElementById('pp');if(!_pp||_pp.hidden)toast('المكان غير متاح أو لسه ما اتنشرش')}catch(e){}},1600);return}const y=/^#page=([\w-]{1,120})$/.exec(m);if(y){const _pid=y[1];let _ok=false;for(let _i=0;_i<24&&!_ok;_i++){try{_ok=!!(window.PGMSG&&PGMSG.open&&PGMSG.open(_pid))}catch(e){_ok=false}if(!_ok)await new Promise(function(r){setTimeout(r,200)})}if(!_ok){toast('الصفحة غير متاحة أو اتحذفت');return}[300,800,1400,2100,3000,4000].forEach(function(d){setTimeout(function(){try{const _b=document.querySelector('#pgBack');if((!_b||!_b.getClientRects().length)&&window.PGMSG)PGMSG.open(_pid)}catch(e){}},d)});return}const x=/^#post=([\w-]{1,120})$/.exec(m);if(!x)return;const id=x[1];if(!S.posts[id]){const r=await sb.from('docs').select('id,data').eq('col','posts').eq('id',id).limit(1);if(r.data&&r.data[0])S.posts[id]=r.data[0].data}if(!S.posts[id]){toast('المنشور غير متاح أو اتحذف');return}PIN=id;need([S.posts[id].uid]);go('home')}
 const VFY=new Set();
 /* v90.45 — شارة المؤسس: تاج + اسم ذهبي + شريط «مؤسس Xocial» */
 var FX_FOUNDER='a53c79d1-b4b1-494c-8390-f5671c13265d';
@@ -5089,6 +5097,14 @@ window.__nf=function(){return {drop:NFD,bySrc:NFS,kept:PLACES.length}};
   function tokHit(hay,q){var ts=q.split(' ');for(var i=0;i<ts.length;i++){var t=ts[i];if(!t)continue;if(hay.indexOf(t)>-1)continue;var s=SYN[t];if(s&&hay.indexOf(s)>-1)continue;if(t.length>3&&t.indexOf('ال')===0&&hay.indexOf(t.slice(2))>-1)continue;return false}return true}
   window.dirSearch=function(q){var n=norm(q);if(n.length<2)return[];var out=[];for(var i=0;i<PLACES.length&&out.length<8;i++){var p=PLACES[i];var hay=norm(cityOf(p.c).t+' '+p.n+' '+catOf(p.k).t+' '+(p.tg||'')+' '+(p.ad||''));if(tokHit(hay,n))out.push({id:p.id,n:p.n,k:catOf(p.k).t,c:cityOf(p.c).t})}return out};
   window.dirOpenPlace=function(id){if(window.go)window.go('dir');setTimeout(function(){openPlace(id)},60)};
+  window.XPLSHARE=function(placeId,name){
+    try{
+      var url=location.origin+location.pathname+'#place='+String(placeId);
+      var txt='مكان «'+String(name||'')+'» على Xocial:\n'+url;
+      window.open('https://wa.me/?text='+encodeURIComponent(txt),'_blank');
+      return true;
+    }catch(e){return false}
+  };
   window.dirName=function(id){for(var i=0;i<PLACES.length;i++)if(PLACES[i].id===id)return PLACES[i].n;return ''};
   window.dirInfo=function(id){for(var i=0;i<PLACES.length;i++)if(PLACES[i].id===id)return {n:PLACES[i].n,ad:PLACES[i].ad||'',im:(PLACES[i].im||[]).length,c:cityOf(PLACES[i].c).t};return null};
   function filtered(){
@@ -5225,6 +5241,7 @@ function tagLabel(tg,c){
     d.innerHTML=
       '<div class="pp-scroll">'+
         '<div class="pp-hero" style="--c:'+c.c+'"><span class="ppmono">'+E(mono(p))+'</span>'+
+          '<button class="pp-share" id="ppShare" aria-label="مشاركة المكان"><svg class="si"><use href="#i-share"/></svg></button>'+
           '<button class="pp-back" id="ppBack" aria-label="رجوع"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>'+
           '<div class="pp-hname"><b>'+E(p.n)+(window.vbPl?window.vbPl(p.id,20):'')+'</b><span><i></i>'+E(c.t)+(tagLabel(p.tg,catOf(p.k))?' · '+E(tagLabel(p.tg,catOf(p.k))):'')+'</span></div>'+
         '</div>'+
@@ -5247,6 +5264,7 @@ function tagLabel(tg,c){
     d.hidden=false;
     document.body.style.overflow='hidden';
     $('#ppBack').onclick=closePlace;
+    var _psh=$('#ppShare'); if(_psh)_psh.onclick=function(){ if(window.XPLSHARE)window.XPLSHARE(String(p.id).slice(3),p.n) };
     var _pps=d.querySelector('[data-ppstore]'); if(_pps)_pps.onclick=function(){var _pg=_pps.getAttribute('data-ppstore'); if(window.XPLOPEN)window.XPLOPEN(_pg)};
     renderRev(p);
     d.querySelector('.pp-scroll').scrollTop=0;
@@ -7540,7 +7558,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
         '<div class="mpstat"><span>مشاهدات <b>'+arN(p.views||0)+'</b></span><span>نقرات تليفون <b>'+arN(p.clicks||0)+'</b></span></div>'+
         '<div class="mpsub">'+subLine(p)+'</div>'+
         rnHtmlFor(p)+
-        '<div class="mpbtns"><button class="pri" data-mpe="'+E(p.id)+'">تعديل البيانات</button><button data-mpv="'+E(p.id)+'">معاينة</button>'+pgBtnFor(p)+'</div>'+
+        '<div class="mpbtns" style="flex-wrap:wrap"><button class="pri" data-mpe="'+E(p.id)+'">تعديل البيانات</button><button data-mpv="'+E(p.id)+'">معاينة</button>'+pgBtnFor(p)+'<button data-mpshare="'+E(p.id)+'">شارك المكان</button></div>'+
       '</div>';
     }).join('')+codeCardHtml();
     box.querySelectorAll('[data-mpe]').forEach(function(b){b.onclick=function(){editRow(b.getAttribute('data-mpe'))}});
@@ -7552,6 +7570,11 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       if(!pid){toast('الصفحة مش موجودة');return}
       if(window.XPLLINK)window.XPLLINK(pid,id);
       if(window.XPLOPEN)window.XPLOPEN(pid);
+    }});
+    box.querySelectorAll('[data-mpshare]').forEach(function(b){b.onclick=function(){
+      var id=b.getAttribute('data-mpshare'), row=null;
+      for(var i=0;i<MY.length;i++)if(String(MY[i].id)===String(id))row=MY[i];
+      if(window.XPLSHARE)window.XPLSHARE(id,(row&&row.name)||'');
     }});
     box.querySelectorAll('[data-mppick]').forEach(function(b){b.onclick=function(){pgPick(b.getAttribute('data-mppick'))}});
     box.querySelectorAll('[data-mpnew]').forEach(function(b){b.onclick=function(){
@@ -7953,6 +7976,45 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   window.__plAdmin=loadAdmin;
 })();
 
+</script>
+<script>
+/* v127: شريط تثبيت التطبيق (PWA) — موبايل بس، مرة واحدة، قابل للإغلاق */
+(function(){
+  var KEY='xpwa_done';
+  function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
+  function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
+  function standalone(){try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}catch(e){return false}}
+  var UA=navigator.userAgent||'';
+  function isIOS(){return /iPad|iPhone|iPod/.test(UA)&&!/CriOS|FxiOS|EdgiOS/.test(UA)}
+  function isMobile(){return /Android|iPhone|iPad|iPod|Mobile/.test(UA)}
+  var deferred=null;
+  function kill(){var b=document.getElementById('pwaBar');if(b)b.remove()}
+  function mount(kind){
+    if(seen()||standalone()||!isMobile())return;
+    var host=document.getElementById('v-home');
+    if(!host||document.getElementById('pwaBar'))return;
+    var b=document.createElement('div');
+    b.id='pwaBar'; b.className='pwaBar';
+    b.innerHTML='<div class="pb-t"><b>ثبّت Xocial على شاشتك</b><small>'+(kind==='ios'?'من سفاري: زر المشاركة ⬆️ → «إضافة إلى الشاشة الرئيسية».':'يفتح أسرع، وبيوصلك الإشعارات زي أي تطبيق.')+'</small></div>'+
+      (kind==='native'?'<button class="pri" id="pwaGo">تثبيت</button>':'')+
+      '<button id="pwaNo">مش دلوقتي</button>';
+    var chips=host.querySelector('.chips');
+    if(chips&&chips.parentNode===host&&chips.nextSibling)host.insertBefore(b,chips.nextSibling);
+    else host.insertBefore(b,host.firstChild);
+    var go=document.getElementById('pwaGo');
+    if(go)go.onclick=function(){
+      if(!deferred)return;
+      try{ deferred.prompt(); deferred.userChoice&&deferred.userChoice.then(function(){ deferred=null; mark(); kill() }) }catch(e){ mark(); kill() }
+    };
+    var no=document.getElementById('pwaNo');
+    if(no)no.onclick=function(){ mark(); kill() };
+  }
+  addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; if(isMobile())mount('native') });
+  addEventListener('appinstalled',function(){ mark(); kill() });
+  function boot(){ setTimeout(function(){ if(deferred&&isMobile())mount('native'); else if(isMobile()&&isIOS())mount('ios') },2500) }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  window.XPWA={show:function(k){mount(k||(deferred?'native':'ios'))},reset:function(){try{localStorage.removeItem(KEY)}catch(e){}}};
+})();
 </script>
 </body>
 </html>
