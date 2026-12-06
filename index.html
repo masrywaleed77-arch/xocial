@@ -3304,6 +3304,36 @@ function _staleTag(on){
   }catch(e){}
 }
 try{ window.__cget=_cget; window.__cset=_cset; window.__stale=_staleTag; }catch(e){}
+/* v122: warm the four dashboard caches in the background for admins only,
+   so opening any dashboard tab is instant. Never renders, never blocks. */
+(function(){
+  var tries=0;
+  function ready(){
+    try{
+      if(typeof sb==='undefined'||!sb||typeof sb.rpc!=='function') return false;
+      var a=(typeof ISADM!=='undefined'&&ISADM)||window.__IS_ADMIN;
+      return !!a;
+    }catch(e){ return false }
+  }
+  function warm(){
+    try{
+      var cs=window.__cset||_cset;
+      var p1=sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st').eq('st','pending').order('created_at',{ascending:true});
+      var p2=sb.from('place_subs').select('id,name,cat,gov,plan,promo_until,st').eq('st','approved').order('created_at',{ascending:false}).limit(100);
+      Promise.all([p1,p2]).then(function(r){
+        if(r&&r[0]&&!r[0].error&&r[1]&&!r[1].error) cs('places',{rev:r[0].data||[],pub:r[1].data||[]});
+      })['catch'](function(){});
+      setTimeout(function(){ sb.rpc('admin_search_users',{p_q:''}).then(function(r){ if(r&&!r.error) cs('users',r.data||[]); })['catch'](function(){}) },700);
+      setTimeout(function(){ sb.rpc('admin_list_reports').then(function(r){ if(r&&!r.error) cs('reports',r.data||[]); })['catch'](function(){}) },1400);
+      setTimeout(function(){ sb.rpc('admin_search_content',{p_q:'',p_kind:'all'}).then(function(r){ if(r&&!r.error) cs('content_all',r.data||[]); })['catch'](function(){}) },2100);
+    }catch(e){}
+  }
+  var iv=setInterval(function(){
+    tries++;
+    if(ready()){ clearInterval(iv); setTimeout(warm,1800); return; }
+    if(tries>60) clearInterval(iv);
+  },500);
+})();
 function _slowNote(fn,name){
   try{
     var w=document.getElementById('pgB'); if(!w) return;
