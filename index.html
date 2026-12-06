@@ -6647,7 +6647,7 @@ function rlBind(){
     return;
    }
    RL.tapN=nw;
-   RL.tapT=setTimeout(()=>{RL.tapT=null;if(v.paused)v.play().catch(()=>{});else v.pause()},260);
+   RL.tapT=setTimeout(()=>{RL.tapT=null;if(v.paused){delete v.dataset.up;v.play().catch(()=>{})}else{v.dataset.up='1';v.pause()}},260);
   }
  },true);
  document.addEventListener('timeupdate',e=>{const v=e.target;if(!v||!v.classList||!v.classList.contains('xr-v'))return;const i=v.closest('.xreel').querySelector('.rl-prog i');if(i&&v.duration)i.style.width=(v.currentTime/v.duration*100)+'%';const l=v.closest('.xreel').querySelector('.xr-ld');if(l)l.style.display='none'},true);
@@ -8351,33 +8351,6 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   else render();
 })();
 </script>
-<script id="reel-taps">
-/* ريلز: نقرة = إيقاف/تشغيل، نقرتين = إعجاب + قلب */
-(function(){
-  var T=300;
-  function ignored(t){try{return !!(t.closest&&t.closest('button,a,input,select,textarea,.rl-rail,.rl-cap,.xr-snd,.rl-fws,.rl-rxs,[data-xcap],[data-xmore],[data-xrs],[data-xrl],[data-xcm],[data-xsh]'))}catch(e){return false}}
-  function like(c){var b=c.querySelector('[data-xrl]');if(b&&!b.classList.contains('on')){try{b.click()}catch(e){}}}
-  function heart(c,x,y){
-    try{var d=document.createElement('div');d.className='xr-heart';d.textContent='❤️';
-      d.style.left=(x==null?'50%':x+'px');d.style.top=(y==null?'50%':y+'px');
-      c.appendChild(d);setTimeout(function(){try{d.remove()}catch(e){}},900)}catch(e){}
-  }
-  function toggle(v){try{if(v.paused){delete v.dataset.up;v.play().catch(function(){})}else{v.dataset.up='1';v.pause()}}catch(e){}}
-  function bind(){
-    if(window.__xtaps)return;
-    window.__xtaps=1;
-    window.addEventListener('click',function(e){
-      var c=e.target.closest&&e.target.closest('.xreel');
-      if(!c||ignored(e.target))return;
-      var v=c.querySelector('video');if(!v)return;
-      var r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,now=Date.now();
-      if(c._xt&&now-c._xt<T){c._xt=0;clearTimeout(c._xs);e.preventDefault();e.stopPropagation();like(c);heart(c,x,y);return}
-      c._xt=now;clearTimeout(c._xs);
-      c._xs=setTimeout(function(){toggle(v)},T);
-    },true);
-  }
-  bind();
-})();
-</script>
+
 </body>
 </html>
