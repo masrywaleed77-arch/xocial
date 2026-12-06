@@ -8364,10 +8364,9 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   }
   function toggle(v){try{if(v.paused){delete v.dataset.up;v.play().catch(function(){})}else{v.dataset.up='1';v.pause()}}catch(e){}}
   function bind(){
-    var root=document.getElementById('v-reels');
-    if(!root||root.__xtaps)return;
-    root.__xtaps=1;
-    root.addEventListener('click',function(e){
+    if(window.__xtaps)return;
+    window.__xtaps=1;
+    window.addEventListener('click',function(e){
       var c=e.target.closest&&e.target.closest('.xreel');
       if(!c||ignored(e.target))return;
       var v=c.querySelector('video');if(!v)return;
@@ -8377,9 +8376,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       c._xs=setTimeout(function(){toggle(v)},T);
     },true);
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
-  var t=setInterval(function(){bind();if(document.getElementById('v-reels')&&document.getElementById('v-reels').__xtaps)clearInterval(t)},1500);
-  try{var mo=new MutationObserver(function(){bind()});mo.observe(document.body,{childList:true,subtree:true})}catch(e){}
+  bind();
 })();
 </script>
 </body>
