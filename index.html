@@ -5923,7 +5923,7 @@ function renderGroups(){
  if(cur.gq)ids=ids.filter(id=>(D.groups[id].name||'').includes(cur.gq)||(D.groups[id].desc||'').includes(cur.gq));
  if(cur.gtab==='mine')ids=ids.filter(id=>gmMyState(id)!=null);
  ids.sort((x,y)=>gmMembers(y).length-gmMembers(x).length||(D.groups[y].ts-D.groups[x].ts));
- el.innerHTML=ids.length?ids.map(groupCard).join(''):'<div class="pgx-empty">مفيش جروبات هنا. ابدأ واعمل أول جروب!</div>';
+ if(!D.loaded){setTimeout(renderGroups,700);return}el.innerHTML=ids.length?ids.map(groupCard).join(''):'<div class="pgx-empty">مفيش جروبات هنا. ابدأ واعمل أول جروب!</div>';
  $$('#pgxTabsG button').forEach(b=>b.classList.toggle('on',b.dataset.gt===cur.gtab));
 }
 
