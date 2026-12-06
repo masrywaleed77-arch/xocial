@@ -8851,5 +8851,87 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
 })();
 
 </script>
+<script id="xai">
+(function(){
+  if(window.__xai)return;window.__xai=1;
+  var FN='https://zrztpsecsdvcmgkbygeu.supabase.co/functions/v1/ai-places';
+  var STOP={'في':1,'فين':1,'أقرب':1,'اقرب':1,'من':1,'عن':1,'على':1,'الى':1,'إلى':1,'ايه':1,'إيه':1,'مكان':1,'أماكن':1,'اماكن':1,'هو':1,'هي':1,'و':1,'ال':1,'عايز':1,'عاوز':1,'لي':1,'فيه':1,'هنا':1,'قريب':1,'قريبة':1,'لو':1,'سمحت':1,'يا':1,'الله':1};
+  function tokens(q){
+    var raw=(q||'').replace(/[؟?.,،!]/g,' ').split(/\s+/), out=[], i, t;
+    for(i=0;i<raw.length;i++){t=raw[i].trim();if(t.length<2)continue;if(STOP[t])continue;out.push(t)}
+    return out;
+  }
+  function collect(q){
+    var tk=tokens(q); if(!tk.length)return [];
+    var E=window.XDIR_EG||{}, seen={}, rows=[], k,a,i,p,j,sc,nm,ad,kk;
+    for(k in E){
+      a=E[k]; if(!a||!a.length||!a.push)continue;
+      for(i=0;i<a.length;i++){
+        p=a[i]; if(!p||!p.id||seen[p.id])continue; seen[p.id]=1;
+        nm=(p.n||''); ad=(p.ad||''); kk=(p.tg||p.k||'');
+        sc=0;
+        for(j=0;j<tk.length;j++){
+          if(nm.indexOf(tk[j])>=0)sc+=4;
+          if(kk.indexOf(tk[j])>=0)sc+=3;
+          if(ad.indexOf(tk[j])>=0)sc+=2;
+        }
+        if(sc>0)rows.push({s:sc,n:nm,a:ad,ph:(p.ph||''),k:kk});
+      }
+    }
+    rows.sort(function(x,y){return y.s-x.s});
+    return rows.slice(0,20);
+  }
+  var fab,panel,qEl,aEl,goEl,xEl,busy=false;
+  function css(){
+    var s=document.createElement('style'); s.id='xai-css';
+    s.textContent='#aiFab{position:fixed;left:10px;bottom:74px;z-index:99998;display:none;align-items:center;gap:6px;padding:9px 14px;border:0;border-radius:22px;background:linear-gradient(135deg,#7b5cff,#b45cff);color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 6px 18px rgba(123,92,255,.45);cursor:pointer}#aiFab.on{display:flex}'
+      +'#aiPanel{position:fixed;left:8px;right:8px;bottom:74px;z-index:99999;display:none;background:#141422;border:1px solid #2b2b45;border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.55);max-width:430px;margin:0 auto}#aiPanel.on{display:block}'
+      +'#aiPanel .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:#fff;font:700 13px system-ui,sans-serif}#aiX{background:none;border:0;color:#9a9ab0;font-size:20px;line-height:1;cursor:pointer}'
+      +'#aiQ{width:100%;box-sizing:border-box;background:#1d1d33;border:1px solid #33334f;border-radius:10px;padding:9px 11px;color:#fff;font:14px system-ui,sans-serif}#aiGo{margin-top:8px;width:100%;padding:9px;border:0;border-radius:10px;background:#7b5cff;color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer}#aiGo[disabled]{opacity:.6}'
+      +'#aiA{margin-top:9px;color:#d8d8e6;font:13px/1.6 system-ui,sans-serif;white-space:pre-wrap;max-height:150px;overflow:auto}';
+    document.head.appendChild(s);
+  }
+  function build(){
+    css();
+    fab=document.createElement('button'); fab.id='aiFab'; fab.type='button'; fab.textContent='✨ اسأل عن مكان'; document.body.appendChild(fab);
+    panel=document.createElement('div'); panel.id='aiPanel';
+    panel.innerHTML='<div class="hd"><span>مساعد Xocial</span><button id="aiX" type="button">×</button></div>'
+      +'<input id="aiQ" placeholder="مثال: أقرب صيدلية في المنصورة" autocomplete="off">'
+      +'<button id="aiGo" type="button">اسأل</button>'
+      +'<div id="aiA"></div>';
+    document.body.appendChild(panel);
+    qEl=document.getElementById('aiQ'); aEl=document.getElementById('aiA'); goEl=document.getElementById('aiGo'); xEl=document.getElementById('aiX');
+    fab.onclick=function(){panel.classList.add('on');fab.classList.remove('on');qEl.focus()};
+    xEl.onclick=function(){panel.classList.remove('on')};
+    goEl.onclick=ask;
+    qEl.addEventListener('keydown',function(e){if(e.key==='Enter')ask()});
+  }
+  function ask(){
+    var q=(qEl.value||'').trim(); if(!q||busy)return;
+    var cands=collect(q);
+    if(!cands.length){aEl.textContent='مفيش نتائج في الدليل للكلمة دي. جرّب اسم مكان أو نوع تاني (صيدلية، كافيه، مطعم...).';return}
+    busy=true; goEl.disabled=true; aEl.textContent='بفكر…';
+    var payload={q:q,places:cands.map(function(r){return {n:r.n,c:r.k,a:r.a,ph:r.ph}})};
+    var done=false;
+    var to=setTimeout(function(){if(done)return;done=true;busy=false;goEl.disabled=false;aEl.textContent='المساعد اتأخر في الرد. جرّب تاني.';},12000);
+    fetch(FN,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+      .then(function(r){return r.json()})
+      .then(function(j){
+        if(done)return; done=true; clearTimeout(to); busy=false; goEl.disabled=false;
+        if(j&&j.answer){var tx=String(j.answer).replace(/\*\*/g,'');aEl.textContent=tx}
+        else{aEl.textContent='مش عارف أرد دلوقتي. جرّب تاني بعد شوية.'}
+      })
+      .catch(function(){if(done)return;done=true;clearTimeout(to);busy=false;goEl.disabled=false;aEl.textContent='مفيش اتصال. اتأكد من النت وجرب تاني.'});
+  }
+  function tick(){
+    var dv=document.getElementById('v-dir');
+    var vis=!!(dv&&dv.offsetParent!==null);
+    if(fab&&panel&&!panel.classList.contains('on')){if(vis)fab.classList.add('on');else fab.classList.remove('on')}
+  }
+  function boot(){build();tick();setInterval(tick,1200)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+
+</script>
 </body>
 </html>
