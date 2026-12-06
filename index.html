@@ -5916,14 +5916,14 @@ function groupCard(gid){const g=D.groups[gid];const n=gmMembers(gid).length;
  else if(g.priv==='private')btn='<button class="pgx-btn" data-grj="'+gid+'">طلب انضمام</button>';
  else btn='<button class="pgx-btn" data-grj="'+gid+'">انضمام</button>';
  return '<div class="pgx-card" data-gr="'+gid+'">'+avHtml(g.name,g.av,'pgx-av')+
-  '<div class="pgx-info"><b>'+esc(g.name)+(g.priv==='private'?' 🔒':'')+'</b><small>'+n+' عضو'+(g.area?' · '+esc(g.area):'')+'</small></div>'+btn+'</div>'}
+  '<div class="pgx-info"><b>'+esc(g.name)+(g.priv==='private'?' 🔒':'')+'</b><small>'+(g.priv==='private'&&st!=='ok'&&st!=='owner'?'جروب خاص':n+' عضو')+(g.area?' · '+esc(g.area):'')+'</small></div>'+btn+'</div>'}
 function renderGroups(){
  const el=$('#grList');if(!el)return;
  let ids=Object.keys(D.groups);
  if(cur.gq)ids=ids.filter(id=>(D.groups[id].name||'').includes(cur.gq)||(D.groups[id].desc||'').includes(cur.gq)||(D.groups[id].area||'').includes(cur.gq));
  if(cur.gtab==='mine')ids=ids.filter(id=>gmMyState(id)!=null);
  ids.sort((x,y)=>gmMembers(y).length-gmMembers(x).length||(D.groups[y].ts-D.groups[x].ts));
- if(!D.loaded){setTimeout(renderGroups,700);return}el.innerHTML=ids.length?ids.map(groupCard).join(''):'<div class="pgx-empty">مفيش جروبات هنا. ابدأ واعمل أول جروب!</div>';
+ if(!D.loaded){setTimeout(renderGroups,700);return}el.innerHTML=ids.length?ids.map(groupCard).join(''):'<div class="pgx-empty">'+(cur.gq?'مفيش جروبات بالاسم أو المنطقة دي.':'مفيش جروبات هنا. ابدأ واعمل أول جروب!')+'</div>';
  $$('#pgxTabsG button').forEach(b=>b.classList.toggle('on',b.dataset.gt===cur.gtab));
 }
 
@@ -6031,7 +6031,7 @@ function renderGroupDetail(){
  const role=gmMyRole(cur.gr),st=gmMyState(cur.gr),n=gmMembers(cur.gr).length,pend=gmPending(cur.gr);
  const cover=murl(g.cv);
  let head='<div class="pgx-cover" style="'+(cover?'background-image:url('+cover+')':'')+'"></div>'+
-  '<div class="pgx-dhead">'+avHtml(g.name,g.av,'pgx-dav')+'<div><h2>'+esc(g.name)+'</h2><small>'+(g.priv==='private'?'جروب خاص 🔒':'جروب عام')+' · '+n+' عضو'+(g.area?' · '+esc(g.area):'')+'</small></div></div>'+
+  '<div class="pgx-dhead">'+avHtml(g.name,g.av,'pgx-dav')+'<div><h2>'+esc(g.name)+'</h2><small>'+(g.priv==='private'?'جروب خاص 🔒':'جروب عام')+' · '+(g.priv==='private'&&st!=='ok'&&st!=='owner'?'جروب خاص':n+' عضو')+(g.area?' · '+esc(g.area):'')+'</small></div></div>'+
   (g.desc?'<p class="pgx-desc">'+esc(g.desc)+'</p>':'');
  let acts='<div class="pgx-dacts">';
  if(canManageGroup(cur.gr))acts+='<button class="pgx-btn" id="grEdit">تعديل الجروب</button>';
