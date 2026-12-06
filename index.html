@@ -2121,7 +2121,7 @@ html[data-theme="light"] article.card.covp>.md{background:#0b1220}
   <div class="chips"><button data-f="all" class="on">لك</button><button data-f="fw">المتابعون</button></div>
   <div class="stories" id="stories"></div>
   <div class="card compose"><div class="av" id="cav"></div><button class="f" id="composeBtn">ماذا يدور في ذهنك؟</button><button id="imgBtn" aria-label="صورة"><svg class="si"><use href="#i-image"/></svg></button></div>
-  <div id="qcard"></div><div id="pin"></div><div id="feed"></div>
+  <div id="qcard"></div><div id="xgc"></div><div id="pin"></div><div id="feed"></div>
 </section>
 <section class="view" id="v-dir" hidden></section>
 <section class="view" id="v-reels" hidden></section>
@@ -2989,7 +2989,8 @@ function paint(force){
  $('#mine').innerHTML=mine.map(([id,p])=>post(p,id)).join('')||(isMe?empty:'<div class="card" style="color:var(--tx2);text-align:center">لا توجد منشورات ظاهرة لك من هذا المستخدم.</div>');
  const dn=Math.floor(Date.now()/864e5),ans=Object.values(S.qa).filter(a=>a.day===dn),done=S.qa[dn+'_'+kk(me.id)];
  $('#qcard').innerHTML=`<div class="card qc"><b style="display:inline-flex;align-items:center;gap:6px"><svg class="si s20"><use href="#i-help"/></svg>سؤال الليلة</b><div class="txt" style="margin:6px 0">${QS[dn%QS.length]}</div>`+(done?`<div class="lock">جاوبت <svg class="si s20"><use href="#i-check"/></svg> إجابات الناس (${ans.length}):</div>`+ans.sort((a,b)=>b.ts-a.ts).map(a=>`<div class="qa"><b>${esc(nm(a.uid))}</b> ${esc(a.x)}</div>`).join(''):`<div class="lock">${ans.length} جاوبوا. جاوب عشان تشوف إجاباتهم</div><div class="cm"><div class="cmr"><input id="qin" placeholder="إجابتك..."><button id="qsend">إرسال</button></div></div>`)+'</div>';
- const day=Date.now()-864e5;
+ try{window.__xgc&&window.__xgc()}catch(e){}
+  const day=Date.now()-864e5;
  $('#stories').innerHTML='<div class="st new" id="newSt"><b>＋</b>قصتك</div>'+sorted('st').filter(([,s])=>!BLK.has(s.uid)&&s.ts>day).map(([id,s],i)=>`<div class="st${Object.values(S.sv||{}).some(v=>v.uid===me.id&&v.sid===id)?' seen':''}" data-s="${esc(id)}"><div class="r" style="background:${s.m&&s.m.k==='i'?`url(${MU(s.m.id)}) center/cover`:grads[s.g|0]}">${esc(nm(s.uid)[0])}</div>${esc(nm(s.uid))}</div>`).join('');
  setAv($('#cav'),me.id);setAv($('#dav'),me.id);setAv($('#pav'),pu);
  $('#pname').innerHTML=esc(nm(pu))+vbn(pu,'u','xl');
@@ -8050,6 +8051,100 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   var q=document.querySelector('.lfirst');
   if(q)q.textContent='بعد الدخول هيفتح المكان على طول.';
 }catch(e){}})();
+</script>
+
+<style>
+.xgc{padding:12px 12px 10px}
+.xgc .xgch{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.xgc .xgch b{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:800;color:var(--tx)}
+.xgc .xgchg{background:none;border:0;color:var(--tx2);font-size:12px;font-weight:600;padding:4px 6px;border-radius:8px}
+.xgc .xgl2{font-size:12.5px;color:var(--tx2);line-height:1.7;margin:2px 0 8px}
+.xgc .xgs{display:block}
+.xgc .xgs select{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--br);background:var(--card2,rgba(127,127,127,.08));color:var(--tx);font-size:13px;font-family:inherit}
+.xgc .xgcl{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:4px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.xgc .xgcl::-webkit-scrollbar{display:none}
+.xgc .xgci{flex:0 0 auto;width:138px;scroll-snap-align:start;text-align:right;background:var(--card2,rgba(127,127,127,.08));border:1px solid var(--br);border-radius:14px;padding:10px 11px;display:flex;flex-direction:column;gap:4px;font-family:inherit}
+.xgc .xgci b{font-size:13px;font-weight:700;color:var(--tx);line-height:1.4;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xgc .xgci span{font-size:11.5px;color:var(--tx2);line-height:1.5;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xgc .xgall{margin-top:9px;width:100%;padding:9px 12px;border-radius:12px;border:1px solid var(--br);background:none;color:var(--tx);font-size:12.5px;font-weight:700;font-family:inherit}
+</style>
+
+<script>
+/* xgc-card-marker: أماكن النهارده في محافظتك */
+(function(){
+  var GK=[["cai","القاهرة"],["giz","الجيزة"],["alx","الإسكندرية"],["red","البحر الأحمر"],["ssi","جنوب سيناء"],["dak","الدقهلية"],["shr","الشرقية"],["asw","أسوان"],["qal","القليوبية"],["lux","الأقصر"],["soh","سوهاج"],["mat","مطروح"],["beh","البحيرة"],["asy","أسيوط"],["dam","دمياط"],["gha","الغربية"],["min","المنيا"],["suz","السويس"],["mon","المنوفية"],["qen","قنا"],["bns","بني سويف"],["wad","الوادي الجديد"],["pts","بورسعيد"],["kfs","كفر الشيخ"],["fay","الفيوم"],["ism","الإسماعيلية"],["nsi","شمال سيناء"]];
+  var GN={};GK.forEach(function(g){GN[g[0]]=g[1]});
+  var CT={food:"مطاعم",cafe:"كافيهات",shop:"محلات",fun:"ترفيه",hotel:"فنادق",pharm:"صيدليات",clinic:"عيادات",school:"مدارس",fuel:"بنزينات",service:"خدمات",craft:"صنايعية",gov:"حكومة"};
+  var GOOD={food:1,cafe:1,fun:1,shop:1,hotel:1,craft:1,pharm:1};
+  var CACHE={},N=5,LK="";
+  function dkey(){var d=new Date();return ""+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+  function hs(x){var h=2166136261;for(var i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+  function rng(a){return function(){a=(a+0x6D2B79F5)|0;var t=Math.imul(a^a>>>15,1|a);t=(t+Math.imul(t^t>>>7,61|t))^t;return ((t^t>>>14)>>>0)/4294967296}}
+  function E(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  function okName(n){n=String(n==null?"":n).trim();return n.length>=3&&/[\u0600-\u06FFA-Za-z]/.test(n)}
+  function good(p){return p&&p.n&&okName(p.n)&&GOOD[p.k]}
+  function pick(a,code,dk){
+    var p1=a.filter(function(p){return good(p)&&p.ph&&String(p.ph).replace(/\D/g,"").length>=7});
+    var p2=a.filter(good);
+    var pool=p1.length>=N?p1:(p2.length>=N?p2:a.filter(function(p){return p&&p.n&&okName(p.n)}));
+    var r=rng(hs(code+"#"+String(dk||dkey()))),out=[],seen={},guard=0;
+    while(out.length<N&&guard<pool.length*3){guard++;
+      var p=pool[Math.floor(r()*pool.length)];if(!p)continue;
+      if(seen[p.id]||seen[p.n])continue;seen[p.id]=1;seen[p.n]=1;out.push(p)}
+    return out}
+  function load(code,cb){if(CACHE[code])return cb(CACHE[code]);
+    fetch("dir-eg-"+code+".js").then(function(r){return r.text()}).then(function(t){
+      var i=t.indexOf("=["),j=t.lastIndexOf("]");
+      var arr=JSON.parse(t.slice(i+1,j+1));CACHE[code]=arr;cb(arr)
+    }).catch(function(){cb(null)})}
+  function gov(){try{return localStorage.getItem("xgov")||""}catch(e){return ""}}
+  function openDir(code,q){
+    try{(window.go||function(t){var b=document.querySelector('nav button[data-t="'+t+'"]');if(b)b.click()})("dir")}catch(e){}
+    var n=0;(function set(){var s=document.getElementById("dirCity");
+      if(!s){if(n++<25)return setTimeout(set,60);return}
+      s.value=code;s.dispatchEvent(new Event("change",{bubbles:true}));
+      if(q){var qi=document.getElementById("dirQ");if(qi){qi.value=q;qi.dispatchEvent(new Event("input",{bubbles:true}))}}})()}
+  function shell(inner){var b=document.getElementById("xgc");if(!b)return;b.innerHTML='<div class="card xgc">'+inner+'</div>'}
+  function bind(code){
+    var b=document.getElementById("xgc");if(!b)return;
+    Array.prototype.forEach.call(b.querySelectorAll("[data-xg]"),function(x){x.onclick=function(){openDir(code||"all")}});
+    Array.prototype.forEach.call(b.querySelectorAll(".xgci"),function(x){x.onclick=function(){openDir(code,x.getAttribute("data-n"))}})}
+  function chooser(){
+    shell('<div class="xgch"><b><svg class="si s20"><use href="#i-compass"/></svg> أماكن النهارده في محافظتك</b></div>'+
+      '<div class="xgl2">اختار محافظتك مرة واحدة، ونوريك كل يوم 5 أماكن منها.</div>'+
+      '<label class="xgs"><select id="xgcSel"><option value="">اختار المحافظة</option>'+
+      GK.map(function(g){return '<option value="'+g[0]+'">'+E(g[1])+'</option>'}).join("")+'</select></label>');
+    var s=document.getElementById("xgcSel");
+    if(s)s.onchange=function(){var v=s.value;if(!v)return;try{localStorage.setItem("xgov",v)}catch(e){}render(true)}}
+  function render(force){
+    var box=document.getElementById("xgc");if(!box)return;
+    var lv=document.getElementById("login");if(lv&&!lv.hidden){box.innerHTML="";LK="";return}
+    var code=gov(),k=(code||"none")+"#"+dkey();
+    if(!force&&k===LK&&box.firstChild)return;
+    LK=k;
+    if(!code)return chooser();
+    var name=GN[code]||"";
+    load(code,function(arr){
+      var list=arr?pick(arr,code):[];
+      if(!list.length){
+        shell('<div class="xgch"><b>أماكن '+E(name)+'</b></div><div class="xgl2">مش قادرين نحمّل أماكن محافظتك دلوقتي.</div>'+
+          '<button class="xgall" data-xg="1">افتح دليل الأماكن</button>');
+        bind(code);return}
+      var head='<div class="xgch"><b><svg class="si s20"><use href="#i-compass"/></svg> أماكن النهارده في '+E(name)+'</b>'+
+        '<button class="xgchg" id="xgcChg">غيّر</button></div>';
+      var items=list.map(function(p){
+        var t=CT[p.k]||"",ad=String(p.ad||"").split(/[-–,،]/)[0].trim();if(ad.length>34)ad=ad.slice(0,34).replace(/\s+\S*$/,"")+"…";
+        return '<button class="xgci" data-n="'+E(p.n)+'"><b>'+E(p.n)+'</b><span>'+E(t)+(ad?" · "+E(ad):"")+'</span></button>'}).join("");
+      shell(head+'<div class="xgcl">'+items+'</div><button class="xgall" data-xg="1">شوف كل أماكن '+E(name)+'</button>');
+      var c=document.getElementById("xgcChg");
+      if(c)c.onclick=function(){try{localStorage.removeItem("xgov")}catch(e){}render(true)};
+      bind(code)})}
+  window.__xgc=render;
+  window.__xgPick=function(a,c,k){return pick(a,c,k)};
+  window.__xgGK=GK;
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){render()});
+  else render();
+})();
 </script>
 </body>
 </html>
