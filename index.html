@@ -6,6 +6,8 @@
 <meta name="theme-color" content="#030712"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Xocial">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://zrztpsecsdvcmgkbygeu.supabase.co" crossorigin>
 <meta name="description" content="منصة مصرية: دليل 64 ألف مكان، بوستات وريلز، صفحات وجروبات. تواصل، شارك، كن أنت.">
 <meta property="og:type" content="website">
@@ -2472,10 +2474,10 @@ async function vreqAct(id,approve){
 async function vreqLoad(){
  try{
   if(typeof sb==='undefined'||!sb||DEMO)return;
-  const a=await sb.from('admins').select('uid');
+  const _vp=await Promise.all([sb.from('admins').select('uid'),sb.from('vreq').select('*')]);
+  const a=_vp[0],r=_vp[1];
   if(a&&!a.error&&a.data)a.data.forEach(x=>ADMINS.add(x.uid));
   ISADM=ADMINS.has(me.id); try{plRevSync()}catch(e){}
-  const r=await sb.from('vreq').select('*');
   if(r&&!r.error&&r.data)r.data.forEach(x=>{VREQ[x.id]=x});
   if(ISADM){const rp=await sb.from('reports').select('target_user,target_id,created_at,status');if(rp&&!rp.error&&rp.data)REPORTS=rp.data}
   vreqPaint();
@@ -2673,12 +2675,23 @@ const myIds=Object.entries(S.posts).filter(([,p])=>p.uid===me.id&&!p.pg).map(([i
 let flw='—',np='—',nrx='—',ncm='—',src='';
 if(typeof DEMO!=='undefined'&&DEMO){flw=Object.values(S.fw).filter(f=>f.b===me.id&&f.st!=='pending').length;np=myIds.length;nrx=Object.values(S.rx).filter(r=>myIds.includes(r.pid)&&r.uid!==me.id).length;ncm=Object.values(S.cm).filter(c=>myIds.includes(c.pid)&&c.uid!==me.id).length;src='أرقام تجريبية من بيانات العرض.'}
 else{try{
- const p=await sb.from('docs').select('id',{count:'exact',head:true}).eq('col','posts').eq('data->>uid',me.id).is('data->>pg',null);if(!p.error)np=p.count;
- const f=await sb.from('docs').select('id',{count:'exact',head:true}).eq('col','fw').eq('data->>b',me.id).or('data->>st.is.null,data->>st.neq.pending');if(!f.error)flw=f.count;
- const idr=await sb.from('docs').select('id').eq('col','posts').eq('data->>uid',me.id).is('data->>pg',null).limit(500);const ids=(idr.data||[]).map(x=>x.id);
+ const _ps=await Promise.all([
+  sb.from('docs').select('id',{count:'exact',head:true}).eq('col','posts').eq('data->>uid',me.id).is('data->>pg',null),
+  sb.from('docs').select('id',{count:'exact',head:true}).eq('col','fw').eq('data->>b',me.id).or('data->>st.is.null,data->>st.neq.pending'),
+  sb.from('docs').select('id').eq('col','posts').eq('data->>uid',me.id).is('data->>pg',null).limit(500)
+ ]);
+ const p=_ps[0],f=_ps[1],idr=_ps[2];
+ if(!p.error)np=p.count;
+ if(!f.error)flw=f.count;
+ const ids=(idr.data||[]).map(x=>x.id);
  if(ids.length){
-  const r=await sb.from('docs').select('id',{count:'exact',head:true}).eq('col','rx').in('data->>pid',ids).neq('data->>uid',me.id);if(!r.error)nrx=r.count;
-  const c=await sb.from('docs').select('id',{count:'exact',head:true}).eq('col','cm').in('data->>pid',ids).neq('data->>uid',me.id);if(!c.error)ncm=c.count;
+  const _rc=await Promise.all([
+   sb.from('docs').select('id',{count:'exact',head:true}).eq('col','rx').in('data->>pid',ids).neq('data->>uid',me.id),
+   sb.from('docs').select('id',{count:'exact',head:true}).eq('col','cm').in('data->>pid',ids).neq('data->>uid',me.id)
+  ]);
+  const r=_rc[0],c=_rc[1];
+  if(!r.error)nrx=r.count;
+  if(!c.error)ncm=c.count;
  }else{nrx=0;ncm=0}
  src='الأرقام مباشرة من السيرفر.'}catch(e){src='تعذر جلب أرقام السيرفر.'}}
 const sc={};myIds.forEach(id=>{sc[id]=0});
@@ -5793,9 +5806,9 @@ function snd2(x){try{if(typeof snd==='function')snd(x)}catch(e){}}
 /* ---------- تحميل ---------- */
 async function loadAll(){
  const map={pg:'pages',pgm:'pgm',gr:'groups',gm:'gm',gp:'gp',gcm:'gcm',grx:'grx'};
- for(const c of Object.keys(map)){
+ await Promise.all(Object.keys(map).map(async function(c){
   try{const r=await sb.from('docs').select('id,data').eq('col',c).order('ts',{ascending:false}).limit(500);const o={};(r.data||[]).forEach(x=>o[x.id]=x.data);D[map[c]]=o;}catch(e){if(!D[map[c]])D[map[c]]={}}
- }
+ }));
  const uids=new Set();
  Object.values(D.pages).forEach(p=>uids.add(p.uid));
  Object.values(D.pgm).forEach(m=>uids.add(m.uid));
@@ -6480,8 +6493,11 @@ async function rlCollect(){
  let posts=[],gps=[],grs={};
  if(DEMO){posts=Object.entries(S.posts||{}).map(([id,p])=>({id,p}));gps=Object.entries(D.gp).map(([id,p])=>({id,p}));grs=D.groups}
  else{
-  const a=await sb.from('docs').select('id,data').eq('col','posts').eq('data->m->>k','v').order('ts',{ascending:false}).limit(40);
-  const b=await sb.from('docs').select('id,data').eq('col','gp').eq('data->m->>k','v').order('ts',{ascending:false}).limit(40);
+  const _rl=await Promise.all([
+   sb.from('docs').select('id,data').eq('col','posts').eq('data->m->>k','v').order('ts',{ascending:false}).limit(40),
+   sb.from('docs').select('id,data').eq('col','gp').eq('data->m->>k','v').order('ts',{ascending:false}).limit(40)
+  ]);
+  const a=_rl[0],b=_rl[1];
   posts=(a.data||[]).map(x=>({id:x.id,p:x.data}));gps=(b.data||[]).map(x=>({id:x.id,p:x.data}));
   const gids=[...new Set(gps.map(x=>x.p.gr).filter(Boolean))];
   if(gids.length){const g=await sb.from('docs').select('id,data').eq('col','gr').in('id',gids);(g.data||[]).forEach(x=>{grs[x.id]=x.data;D.groups[x.id]=x.data})}
