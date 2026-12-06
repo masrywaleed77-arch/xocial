@@ -5712,7 +5712,7 @@ window.CHX=(function(){
     if(!window.MediaRecorder)return [];
     return C.filter(function(c){try{return MediaRecorder.isTypeSupported(c[0])}catch(e){return false}}).map(function(c){return {mime:c[0],ext:c[1]}});
   }
-  function transcode(f){
+  function transcode(f,opt){
     return new Promise(function(res,rej){
       var TL=typeList(),T=null;
       if(!TL.length||!HTMLCanvasElement.prototype.captureStream)return rej('nosupport');
@@ -5728,7 +5728,9 @@ window.CHX=(function(){
         var vs=cv.captureStream(30),tracks=vs.getVideoTracks();
         try{ac=new (window.AudioContext||window.webkitAudioContext)();var src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);dst.stream.getAudioTracks().forEach(function(t){tracks.push(t)})}catch(e){}
         var ms=new MediaStream(tracks),chunks=[];
-        for(var k=0;k<TL.length&&!rec;k++){try{rec=new MediaRecorder(ms,{mimeType:TL[k].mime,videoBitsPerSecond:2500000,audioBitsPerSecond:96000});T=TL[k]}catch(e){rec=null}}
+        var _vb=2500000;
+        if(opt&&opt.target&&v.duration>0){_vb=Math.min(2500000,Math.max(420000,Math.round((opt.target*8)/v.duration)))}
+        for(var k=0;k<TL.length&&!rec;k++){try{rec=new MediaRecorder(ms,{mimeType:TL[k].mime,videoBitsPerSecond:_vb,audioBitsPerSecond:96000});T=TL[k]}catch(e){rec=null}}
         if(!rec)return fail('nosupport');
         rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
         rec.onstop=function(){if(done)return;done=true;clearInterval(timer);try{ac&&ac.close()}catch(e){}URL.revokeObjectURL(url);
@@ -5746,13 +5748,23 @@ window.CHX=(function(){
     });
   }
   /* بيرجّع نفس الملف لو مفيش مشكلة، أو ملف جديد متحوّل، أو null لو فشل (ومعاه رسالة) */
+  var BIGV=5*1024*1024, TARGETV=4.4*1024*1024;
   window.xvPrep=function(f,opt){
     if(!f||!/^video\//.test(f.type||''))return Promise.resolve(f);
     return sniff(f).then(function(hevc){
-      if(!hevc&&!(opt&&opt.force))return f;
-      showOv('الفيديو ده بصيغة HEVC (من الأيفون) وممكن يطلع أسود عند ناس كتير. بنحوّله لصيغة تشتغل عند الكل... سيبك على الصفحة');
-      return transcode(f).then(function(g){hideOv();toastM('اتحوّل الفيديو وجاهز للرفع ✅');return g},function(c){
+      var big=f.size>BIGV;
+      if(!hevc&&!big&&!(opt&&opt.force))return f;
+      showOv(hevc?'الفيديو ده بصيغة HEVC (من الأيفون) وممكن يطلع أسود عند ناس كتير. بنحوّله لصيغة تشتغل عند الكل... سيبك على الصفحة':
+        'حجم الفيديو '+Math.round(f.size/1048576*10)/10+' ميجا، بنعمله نسخة أخف عشان يرفع أسرع... سيبك على الصفحة');
+      return transcode(f,{target:TARGETV}).then(function(g){
+        hideOv();
+        if(!g||!g.size)return hevc?null:f;
+        if(!hevc&&g.size>=f.size){toastM('الفيديو مش هيصغر أكتر من كده، هيرفع زي ما هو');return f}
+        toastM(hevc?'اتحوّل الفيديو وجاهز للرفع ✅':('الفيديو بقى '+Math.round(g.size/1048576*10)/10+' ميجا بعد الضغط ✅'));
+        return g;
+      },function(c){
         hideOv();window.__xvErr=c;
+        if(!hevc){toastM(c==='long'?'الفيديو أطول من 90 ثانية، هيرفع زي ما هو.':'مقدرناش نضغط الفيديو، هيرفع زي ما هو.');return f}
         var m=c==='long'?'الفيديو أطول من 90 ثانية ومش هينفع نحوّله هنا. قصّه أو سجّله بإعدادات "الأكثر توافقًا".':
           'مقدرناش نحوّل الفيديو على جهازك. سجّله تاني بإعدادات الكاميرا "الأكثر توافقًا" (H.264) أو حوّله ثم ارفعه.';
         toastM(m);return null});
