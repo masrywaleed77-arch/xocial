@@ -8481,6 +8481,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   function catT(c){try{if(window.xqCat)return xqCat(c)}catch(e){}return c}
   function govT(g){try{if(window.xqGov)return xqGov(g)}catch(e){}return g}
   function paint(){
+    strip();
     var r=document.querySelector('#srr'),q=document.querySelector('#srq');
     if(!r||!q)return;
     var qv=q.value.trim(),old=r.querySelector('.xsrp[data-xf]');
@@ -8497,7 +8498,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
     var h='<div class="card"><b>أماكن</b></div>',i,p;
     for(i=0;i<res.length;i++){
       p=res[i];
-      var meta=catT(p.cat)||'';if(p.gov)meta=meta?meta+' · '+govT(p.gov):govT(p.gov);
+      var meta=catT(p.cat)||'',gg=govT(p.gov)||'';if(gg)meta=meta?meta+' · '+gg:gg;
       h+='<button class="xsrp-i" type="button" data-pid="'+esc(p.id)+'"><b>'+esc(p.name)+'</b><small>'+esc(meta)+'</small></button>';
     }
     box.innerHTML=h;box.setAttribute('data-k',key);
@@ -8533,7 +8534,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   }
   function boot(){
     wrap();
-    try{var r=document.querySelector('#srr');if(r){MO=new MutationObserver(function(){strip()});MO.observe(r,{childList:true,subtree:true})}}catch(e){}
+    try{MO=new MutationObserver(function(){strip()});MO.observe(document.body,{childList:true,subtree:true})}catch(e){}
     document.addEventListener('input',function(e){if(e.target&&e.target.id==='srq')kick()},true);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
