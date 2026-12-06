@@ -3067,7 +3067,7 @@ function paint(force){
  nts.sort((a,b)=>b.ts-a.ts);
  const nv=nts.filter(n=>NF==='all'||n.k===NF||(NF==='fr'&&n.k==='fa')),nc=k=>k==='all'?nts.length:nts.filter(n=>k==='fr'?(n.k==='fr'||n.k==='fa'):n.k===k).length;
   $('#v-notifs').innerHTML='<div class="card"><b>الإشعارات</b></div><div class="ntabs">'+[['all','الكل'],['rx','الإعجابات'],['cm','التعليقات'],['fr','الطلبات'],['pm','الصفحات']].map(([k,l])=>`<button data-nf="${k}" class="${NF===k?'on':''}">${l}${nc(k)?` (${nc(k)})`:''}</button>`).join('')+'</div>'+(()=>{const _sn=window._prevSN||0;const _row=n=>`<div class="row"${n.pg?` data-npg="${esc(n.pg)}" data-npu="${esc(n.u)}" style="cursor:pointer"`:''}${n.pid?` data-npost="${esc(n.pid)}" style="cursor:pointer"`:''}${n.cid?` data-ncomment="${esc(n.cid)}"`:''}><span class="ulink" data-uid="${esc(n.u)}">${av(n.u)}</span><div><b>${esc(nm(n.u))}</b>${vbn(n.u)} ${esc(n.t)}<small>${ago(n.ts)}</small></div>${n.k==='fr'?`<span class="rqb"><button class="btn rqa" data-id="${esc(n.id)}">قبول</button><button class="btn g rqd" data-id="${esc(n.id)}">رفض</button></span>`:''}</div>`;const _nw=nv.filter(n=>n.ts>_sn),_old=nv.filter(n=>n.ts<=_sn);const _h=(_nw.length?'<div class="nsec">جديدة</div>'+_nw.map(_row).join(''):'')+(_old.length?'<div class="nsec">قديمة</div>'+_old.map(_row).join(''):'');return _h||'<div class="card" style="color:var(--tx2)">'+(NF==='pm'?'لا توجد رسائل صفحات':'لا توجد إشعارات')+(NF==='all'?'':' في هذا القسم')+'</div>'})();
- try{if(window.XPages&&window.XPages.grReqBox){var _nb=document.createElement('div');_nb.id='grReqBox';var _nv=document.getElementById('v-notifs');if(_nv){_nv.insertBefore(_nb,_nv.children[1]||null)}window.XPages.grReqBox(_nb)}}catch(e){}bd($('#bellBtn i'),nts.filter(n=>n.ts>ls('seenN')).length);
+ try{if(window.XPages&&window.XPages.grReqBox){var _nb=document.createElement('div');_nb.id='grReqBox';var _nv=document.getElementById('v-notifs');if(_nv){_nv.insertBefore(_nb,_nv.children[1]||null)}window.XPages.grReqBox(_nb)}}catch(e){}window.__ntsN=nts.filter(n=>n.ts>ls('seenN')).length;bd($('#bellBtn i'),window.__ntsN+(window.__grPending||0));
  bd($('#msgBtn i'),Object.values(S.ms).filter(m=>m.to===me.id&&m.ts>ls('seenM')).length);
  $('#v-friends').innerHTML='<div class="card inv"><b><svg class="si s20"><use href="#i-mega"/></svg> اقترح Xocial لأصحابك</b><p>ادعُ أصدقاءك عشان يلاقوك ويتابعوك.</p><button class="btn" id="inviteBtn2">دعوة صديق</button></div><div class="card"><b>أشخاص قد تعرفهم</b></div>'+(PEOPLE.slice().sort((a,b)=>(fwState(a.id)==='none'?0:1)-(fwState(b.id)==='none'?0:1)).map(p=>rowFollow(p.id)).join('')||'<div class="card" style="color:var(--tx2)">لا يوجد مستخدمون آخرون بعد. شارك الرابط مع أصحابك ليظهروا هنا.</div>');
  if(!$('#chat').hidden)chPaint();
@@ -5916,11 +5916,11 @@ function groupCard(gid){const g=D.groups[gid];const n=gmMembers(gid).length;
  else if(g.priv==='private')btn='<button class="pgx-btn" data-grj="'+gid+'">طلب انضمام</button>';
  else btn='<button class="pgx-btn" data-grj="'+gid+'">انضمام</button>';
  return '<div class="pgx-card" data-gr="'+gid+'">'+avHtml(g.name,g.av,'pgx-av')+
-  '<div class="pgx-info"><b>'+esc(g.name)+(g.priv==='private'?' 🔒':'')+'</b><small>'+n+' عضو</small></div>'+btn+'</div>'}
+  '<div class="pgx-info"><b>'+esc(g.name)+(g.priv==='private'?' 🔒':'')+'</b><small>'+n+' عضو'+(g.area?' · '+esc(g.area):'')+'</small></div>'+btn+'</div>'}
 function renderGroups(){
  const el=$('#grList');if(!el)return;
  let ids=Object.keys(D.groups);
- if(cur.gq)ids=ids.filter(id=>(D.groups[id].name||'').includes(cur.gq)||(D.groups[id].desc||'').includes(cur.gq));
+ if(cur.gq)ids=ids.filter(id=>(D.groups[id].name||'').includes(cur.gq)||(D.groups[id].desc||'').includes(cur.gq)||(D.groups[id].area||'').includes(cur.gq));
  if(cur.gtab==='mine')ids=ids.filter(id=>gmMyState(id)!=null);
  ids.sort((x,y)=>gmMembers(y).length-gmMembers(x).length||(D.groups[y].ts-D.groups[x].ts));
  if(!D.loaded){setTimeout(renderGroups,700);return}el.innerHTML=ids.length?ids.map(groupCard).join(''):'<div class="pgx-empty">مفيش جروبات هنا. ابدأ واعمل أول جروب!</div>';
@@ -6031,7 +6031,7 @@ function renderGroupDetail(){
  const role=gmMyRole(cur.gr),st=gmMyState(cur.gr),n=gmMembers(cur.gr).length,pend=gmPending(cur.gr);
  const cover=murl(g.cv);
  let head='<div class="pgx-cover" style="'+(cover?'background-image:url('+cover+')':'')+'"></div>'+
-  '<div class="pgx-dhead">'+avHtml(g.name,g.av,'pgx-dav')+'<div><h2>'+esc(g.name)+'</h2><small>'+(g.priv==='private'?'جروب خاص 🔒':'جروب عام')+' · '+n+' عضو</small></div></div>'+
+  '<div class="pgx-dhead">'+avHtml(g.name,g.av,'pgx-dav')+'<div><h2>'+esc(g.name)+'</h2><small>'+(g.priv==='private'?'جروب خاص 🔒':'جروب عام')+' · '+n+' عضو'+(g.area?' · '+esc(g.area):'')+'</small></div></div>'+
   (g.desc?'<p class="pgx-desc">'+esc(g.desc)+'</p>':'');
  let acts='<div class="pgx-dacts">';
  if(canManageGroup(cur.gr))acts+='<button class="pgx-btn" id="grEdit">تعديل الجروب</button>';
@@ -6062,7 +6062,7 @@ async function joinGroup(gid){
  const g=D.groups[gid];const k=gid+'_'+kk(me.id);
  const d={gr:gid,uid:me.id,role:'member',st:g.priv==='private'?'pending':'ok',ts:Date.now()};
  await putDoc('gm',k,d);D.gm[k]=d;
- toast(g.priv==='private'?'اتبعت طلب الانضمام':'انضممت للجروب');snd2('send');rerender();
+ if(g.priv==='private'){try{var pj0=JSON.parse(localStorage.getItem('xs_pj')||'{}');pj0[gid]=Date.now();localStorage.setItem('xs_pj',JSON.stringify(pj0))}catch(e){}}toast(g.priv==='private'?'اتبعت طلب الانضمام':'انضممت للجروب');snd2('send');rerender();
 }
 async function leaveGroup(gid){
  const k=gid+'_'+kk(me.id);
@@ -6170,7 +6170,7 @@ function groupForm(g){
  FAV=null;FCV=null;
  openOv('<h3>'+(g?'تعديل الجروب':'إنشاء جروب جديد')+'</h3>'+
   '<input id="gfName" placeholder="اسم الجروب" value="'+(g?esc(g.name):'')+'">'+
-  '<textarea id="gfDesc" placeholder="وصف الجروب">'+(g?esc(g.desc||''):'')+'</textarea>'+
+  '<textarea id="gfDesc" placeholder="وصف الجروب">'+(g?esc(g.desc||''):'')+'</textarea>'+'<input id="gfArea" placeholder="المنطقة أو الحي (مثال: المعادي — القاهرة)" value="'+(g?esc(g.area||''):'')+'">'+
   '<label class="pgx-lbl">الخصوصية</label><select id="gfPriv"><option value="public" '+(g&&g.priv!=='private'?'selected':'')+'>عام — أي حد يشوف وينضم</option><option value="private" '+(g&&g.priv==='private'?'selected':'')+'>خاص — الانضمام بطلب والمحتوى للأعضاء بس</option></select>'+
   fileRow('صورة الجروب','gfAv')+fileRow('صورة الغلاف','gfCv')+
   '<div class="pgx-orow"><button class="pgx-btn" id="gfSave">'+(g?'حفظ':'إنشاء')+'</button><button class="pgx-btn2" id="gfCancel">إلغاء</button></div>');
@@ -6204,7 +6204,7 @@ async function savePage(pid){
 async function saveGroup(gid){
  const name=($('#gfName').value||'').trim();if(!name){toast('اكتب اسم الجروب');return}
  const d=gid?{...D.groups[gid]}:{uid:me.id,ts:Date.now()};
- d.name=name;d.desc=($('#gfDesc').value||'').trim();d.priv=$('#gfPriv').value;
+ d.name=name;d.desc=($('#gfDesc').value||'').trim();d.priv=$('#gfPriv').value;d.area=(($('#gfArea')||{}).value||'').trim();
  if(FAV){const r=await upMedia(FAV);if(r)d.av=r.id}
  if(FCV){const r=await upMedia(FCV);if(r)d.cv=r.id}
  const id=gid||rid();
@@ -6271,7 +6271,9 @@ function groupReqs(){
   '<div class="pgx-orow"><button class="pgx-btn2" id="ovClose">إغلاق</button></div>');
 }
 
-async function loadReq(){try{var r=await sb.from('docs').select('id,data').eq('col','gm').eq('data->>st','pending').limit(200);var rows=r.data||[];var miss=[];rows.forEach(function(x){if(x&&x.data){D.gm[x.id]=x.data;if(!D.groups[x.data.gr])miss.push(x.data.gr)}});if(miss.length){var g=await sb.from('docs').select('id,data').eq('col','gr').in('id',miss);(g.data||[]).forEach(function(x){D.groups[x.id]=x.data})}try{if(typeof need==='function')need(rows.map(function(x){return x.data&&x.data.uid}))}catch(e){}return rows.length}catch(e){return -1}}
+async function loadReq(){try{var r=await sb.from('docs').select('id,data').eq('col','gm').eq('data->>st','pending').limit(200);var rows=r.data||[];var miss=[];rows.forEach(function(x){if(x&&x.data){D.gm[x.id]=x.data;if(!D.groups[x.data.gr])miss.push(x.data.gr)}});if(miss.length){var g=await sb.from('docs').select('id,data').eq('col','gr').in('id',miss);(g.data||[]).forEach(function(x){D.groups[x.id]=x.data})}try{if(typeof need==='function')need(rows.map(function(x){return x.data&&x.data.uid}))}catch(e){}window.__grPending=rows.length;try{var bi=document.querySelector('#bellBtn i');if(bi){var tot=(window.__ntsN||0)+rows.length;bi.textContent=tot?String(tot):'';bi.hidden=!tot}}catch(e){}
+try{var pj=JSON.parse(localStorage.getItem('xs_pj')||'{}');var kk2=Object.keys(pj);if(kk2.length){var mine=await sb.from('docs').select('id,data').eq('col','gm').eq('data->>uid',me.id).limit(200);var stm={};(mine.data||[]).forEach(function(x){stm[x.data.gr]=x.data.st});var ch=false;kk2.forEach(function(gid){var s=stm[gid];var nm=(D.groups[gid]||{}).name||'جروب';if(s==='ok'){ch=true;delete pj[gid];setTimeout(function(){try{toast('تم قبولك في جروب '+nm)}catch(e){}},700)}else if(!s){ch=true;delete pj[gid];setTimeout(function(){try{toast('طلب انضمامك لـ '+nm+' اترفض')}catch(e){}},700)}});if(ch)localStorage.setItem('xs_pj',JSON.stringify(pj))}}catch(e){}
+return rows.length}catch(e){return -1}}
 function grReqAll(){var out=[];Object.keys(D.gm).forEach(function(k){var m=D.gm[k];if(!m||m.st!=='pending')return;var g=D.groups[m.gr];if(!g)return;var mine=false;Object.keys(D.gm).forEach(function(k2){var m2=D.gm[k2];if(m2&&m2.gr===m.gr&&m2.uid===me.id&&(m2.role==='owner'||m2.role==='admin'))mine=true});if(mine)out.push({k:k,m:m,g:g})});return out}
 function grReqBox(box){if(!box)return;var list=grReqAll();if(!list.length){if(!D.reqLoad){D.reqLoad=1;loadReq().then(function(){D.reqLoad=0;try{if(grReqAll().length)grReqBox(box)}catch(e){}})}box.innerHTML='';return}var h=`<div class='card'><b>طلبات انضمام للجروبات (${list.length})</b>`;list.forEach(function(o){h+=`<div style='display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)'><b style='flex:1;font-size:13px'>${esc(pname(o.m.uid))}</b><small style='color:var(--tx2);font-size:11px'>${esc(o.g.name||'')}</small><button class='pgx-btn' data-nacc='${o.k}'>قبول</button><button class='pgx-btn2 pgx-danger' data-ndec='${o.k}'>رفض</button></div>`});h+=`</div>`;box.innerHTML=h;box.querySelectorAll('[data-nacc]').forEach(function(b){b.onclick=async function(){var k=b.getAttribute('data-nacc');var m=D.gm[k];if(!m)return;var rr=await rpcCall('gr_respond',{p_gr:m.gr,p_member:m.uid,p_accept:true});if(rr&&rr.error){toast('مش مسموح');return}m.st='ok';grReqBox(box);try{rerender()}catch(e){}}});box.querySelectorAll('[data-ndec]').forEach(function(b){b.onclick=async function(){var k=b.getAttribute('data-ndec');var m=D.gm[k];if(!m)return;var rr=await rpcCall('gr_respond',{p_gr:m.gr,p_member:m.uid,p_accept:false});if(rr&&rr.error){toast('مش مسموح');return}delete D.gm[k];grReqBox(box);try{rerender()}catch(e){}}});}
 /* ---------- إعادة الرسم ---------- */
