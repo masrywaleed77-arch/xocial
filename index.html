@@ -5351,7 +5351,7 @@ function tagLabel(tg,c){
   }
   function openPlace(id){
     var p=null;for(var i=0;i<PLACES.length;i++)if(PLACES[i].id===id)p=PLACES[i];
-    if(!p)return;
+    if(!p){if(window.xqById){var _x=window.xqById(id);if(_x){p={id:_x.id,n:_x.name,k:_x.cat,c:_x.gov,s:'osm',__xq:1};try{PLACES.push(p)}catch(e){}if(_x.gov&&window.dirFetchGov){window.dirFetchGov(_x.gov,function(){var _r=(window.XDIR_EG||{})[_x.gov]||[];for(var _i2=0;_i2<_r.length;_i2++){if(_r[_i2].id===id){for(var _j=0;_j<PLACES.length;_j++){if(PLACES[_j].id===id&&PLACES[_j].__xq){PLACES[_j]=_r[_i2];break}}openPlace(id);break}}})}}}if(!p)return;}
     var d=placePage(),c=catOf(p.k),src=SRC[p.s]||null;if(p.u)src=null;else if(p.su&&src&&/^https:\/\//.test(p.su))src={n:src.n,u:p.su};
     var tel=p.ph?(/^19\d{3}$/.test(p.ph)?'tel:'+p.ph:'tel:+2'+p.ph.replace(/^0?/,'0')):null;
     var wn=p.wa||p.ph;var wa=wn&&/^0?1\d{9}$/.test(wn)?'https://wa.me/2'+wn.replace(/^0?/,'0')+'?text='+encodeURIComponent('السلام عليكم، وصلت ليكم من Xocial بخصوص '+p.n):null;
