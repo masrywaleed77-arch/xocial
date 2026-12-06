@@ -3152,7 +3152,7 @@ function openPageThread(pid,uid){if(!pid||!uid)return;CURPG=pid;cur=uid;pgSeenSe
 function openPageChat(pid){if(!pid)return;openPageThread(pid,me.id)}
 function openPageInbox(pid){CURPG=null;$('#chat').hidden=false;$('#chList').hidden=false;$('#chThread').hidden=true;$('#chTitle').textContent='الرسائل';chPaint()}
 window.openPageThread=openPageThread;window.openPageChat=openPageChat;window.openPageInbox=openPageInbox;
-function go(t,keep){if(!keep)VU=null;$$('.view').forEach(v=>v.hidden=v.id!=='v-'+t);$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('#drawer .mi[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('#drawer .sc [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===t));closeAll();scrollTo(0,0);if(t==='notifs'){window._prevSN=ls('seenN');ls('seenN',Date.now());}if(t==='friends')loadPeople();if(t==='vreq')vreqPaint();draw()}
+function go(t,keep){if(!keep)VU=null;$$('.view').forEach(v=>v.hidden=v.id!=='v-'+t);$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('#drawer .mi[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));$$('#drawer .sc [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===t));closeAll();scrollTo(0,0);if(t==='notifs'){window._prevSN=ls('seenN');ls('seenN',Date.now());}if(t==='friends')loadPeople();if(t==='vreq')vreqPaint();if(t==='groups'&&window.XPages&&window.XPages.loadAll){try{window.XPages.loadAll().then(function(){try{window.XPages.rerender()}catch(e){}})}catch(e){}}draw()}
 $$('nav button,.mi[data-t]').forEach(b=>b.onclick=()=>go(b.dataset.t));
 document.addEventListener('click',e=>{const g=e.target.closest('.sc [data-go]');if(g)go(g.dataset.go)});
 window.renderReels=function(){const rlx=S.rlx||(S.rlx={});$('#v-reels').innerHTML=[0,1,2].map(i=>{const u=(typeof PEOPLE!=='undefined'&&PEOPLE[i])?PEOPLE[i].id:me.id;const my=rlx[i];return `<div class="reel" style="background:${grads[i]}"><div class="rl-prog"><i></i></div><div class="rl-rxs" hidden>${E.map(e=>`<button data-rle="${e}" data-rli="${i}">${e}</button>`).join('')}</div><div class="rl-rail"><button data-rli="${i}" class="${my?'on':''}">${my?my.e:'❤️'}<small>${124-i*37+(my?1:0)}</small></button><button data-rcm="${i}">💬<small>${18-i*6}</small></button><button data-rsh="${i}">↗<small>مشاركة</small></button></div><div class="rl-cap"><div class="rl-au"><span class="rl-av" style="background:${cl(u)}">${esc(nm(u)[0]||'؟')}</span><b>${esc(nm(u))}</b><button class="rl-fw ${fwState(u)==='none'?'':'g'}" data-rfw="${esc(u)}">${fwState(u)==='none'?'متابعة':(fwState(u)==='pending'?'تم الطلب':'أتابعه')}</button></div><p>ريل تجريبي — الفيديوهات القصيرة قريبًا، وده شكلها النهائي.</p></div></div>`}).join('')};
@@ -6697,7 +6697,7 @@ function rlBind(){
 window.XReelsDbg=function(){return RL.items.map(i=>i.id)};
 
 rlBind();
-return{loadAll:loadAll,reels:{show:rlShow,stop:rlStop}};
+return{loadAll:loadAll,reels:{show:rlShow,stop:rlStop},rerender:rerender,renderGroups:renderGroups,renderPages:renderPages};
 })();
 
 </script>
