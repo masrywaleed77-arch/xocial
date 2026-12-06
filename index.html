@@ -2223,7 +2223,7 @@ html[data-theme="light"] article.card.covp>.md{background:#0b1220}
 <script>
 const SUPA_URL='https://zrztpsecsdvcmgkbygeu.supabase.co',SUPA_KEY='sb_publishable_28bD3Cskc7i6OumNHFeIAg_i8TQy6x7';
 const mediaCache=new Map(),mediaPending=new Map();
-function MU(id){if(window.DEMO_MEDIA&&DEMO_MEDIA[id])return DEMO_MEDIA[id];if(!id||!/^[\w\-./]+$/.test(id)||!sb)return '';const c=mediaCache.get(id);if(c&&c.until>Date.now())return c.url;if(!mediaPending.has(id)){const p=sb.storage.from('media').createSignedUrl(id,3600).then(({data,error})=>{if(!error&&data&&data.signedUrl){mediaCache.set(id,{url:data.signedUrl,until:Date.now()+3300000});draw()}}).catch(()=>{}).finally(()=>mediaPending.delete(id));mediaPending.set(id,p)}return ''}
+function MU(id){if(window.DEMO_MEDIA&&DEMO_MEDIA[id])return DEMO_MEDIA[id];if(!id||!/^[\w\-./]+$/.test(id)||!sb)return '';const c=mediaCache.get(id);if(c&&c.until>Date.now())return c.url;if(!mediaPending.has(id)){const p=sb.storage.from('media').createSignedUrl(id,3600).then(({data,error})=>{if(!error&&data&&data.signedUrl){mediaCache.set(id,{url:data.signedUrl,until:Date.now()+3300000});if(!window.__mdD)window.__mdD=setTimeout(function(){window.__mdD=0;try{draw()}catch(e){}},300)}}).catch(()=>{}).finally(()=>mediaPending.delete(id));mediaPending.set(id,p)}return ''}
 let sb=null;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -3218,7 +3218,7 @@ async function admUsersLoad(q){
  if(typeof DEMO!=='undefined'&&DEMO){admUsersRender(admDemoUsers(q));return}
  var pgv=(typeof PG==='undefined')?null:PG, again=function(){ __ADMRT.users=0; admUsersLoad(q) };
  w.innerHTML='<div class="card">جاري التحميل…</div>';
- var slow=setTimeout(function(){ if((typeof PG==='undefined'?null:PG)===pgv) _slowNote(again) },3500);
+ var slow=setTimeout(function(){ if((typeof PG==='undefined'?null:PG)===pgv) _slowNote(again,'users') },3500);
  try{
   var r=await sb.rpc('admin_search_users',{p_q:q});
   clearTimeout(slow);
@@ -3290,13 +3290,23 @@ function admRetry(name,fn){
   setTimeout(function(){ try{ fn() }catch(e){} }, 450*n);
   return true;
 }
-function admOk(name){ __ADMRT[name]=0; }
-function _slowNote(fn){
+function admOk(name){ __ADMRT[name]=0; try{ if(window.__autoRT&&window.__autoRT[name]) window.__autoRT[name].c=0 }catch(e){} }
+function _slowNote(fn,name){
   try{
     var w=document.getElementById('pgB'); if(!w) return;
     if(!/جاري التحميل/.test(w.textContent)) return;
     w.innerHTML='<div class="card" style="color:var(--tx2);line-height:1.9">التحميل بياخد وقت أطول من العادي…<div style="margin-top:10px"><button class="pri" id="admRetryBtn">جرّب تاني</button></div></div>';
     var b=document.getElementById('admRetryBtn'); if(b) b.onclick=function(){ if(typeof fn==='function') fn(); };
+    var n=(window.__autoRT=window.__autoRT||{}), k=name||'x', r=n[k]=n[k]||{c:0,t:0};
+    if(r.c<3 && (Date.now()-r.t)>1200){
+      r.c++; r.t=Date.now();
+      setTimeout(function(){
+        try{
+          var q=document.getElementById('pgB');
+          if(q && /وقت أطول|جاري التحميل/.test(q.textContent) && typeof fn==='function') fn();
+        }catch(e){}
+      },1400);
+    }
   }catch(e){}
 }
 try{ window.__slowNote=_slowNote; }catch(e){}
@@ -3306,7 +3316,7 @@ async function admContentLoad(q,kind){
  if(typeof DEMO!=='undefined'&&DEMO){admContentRender(admDemoContent(q,kind));return}
  var pgv=(typeof PG==='undefined')?null:PG, again=function(){ __ADMRT.content=0; admContentLoad(q,kind) };
  w.innerHTML='<div class="card">جاري التحميل…</div>';
- var slow=setTimeout(function(){ if((typeof PG==='undefined'?null:PG)===pgv) _slowNote(again) },3500);
+ var slow=setTimeout(function(){ if((typeof PG==='undefined'?null:PG)===pgv) _slowNote(again,'content') },3500);
  try{
   var r=await sb.rpc('admin_search_content',{p_q:q,p_kind:kind});
   clearTimeout(slow);
@@ -3374,7 +3384,7 @@ async function modLoad(){
   try{
     if(!sb||typeof sb.rpc!=='function'){w.innerHTML='<div class="card">الإدارة مش متاحة دلوقتي.</div>';return}
     var pgv=(typeof PG==='undefined')?null:PG, again=function(){ __ADMRT.reports=0; modLoad() };
-    var slow=setTimeout(function(){ if((typeof PG==='undefined'?null:PG)===pgv) _slowNote(again) },3500);
+    var slow=setTimeout(function(){ if((typeof PG==='undefined'?null:PG)===pgv) _slowNote(again,'reports') },3500);
     var r=await sb.rpc('admin_list_reports');
     clearTimeout(slow);
     if((typeof PG==='undefined'?null:PG)!==pgv) return;
@@ -7663,12 +7673,12 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       loadAdmin._t=0;
       var p1=sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st,created_at').eq('st','pending').order('created_at',{ascending:true});
       var r=await _race(p1, 2500);
-      if(r&&r.__timeout){ try{ (window.__slowNote||function(){})(function(){ loadAdmin() }) }catch(e){} r=await p1; }
+      if(r&&r.__timeout){ try{ (window.__slowNote||function(){})(function(){ loadAdmin() },'places') }catch(e){} r=await p1; }
       if(r&&r.error){ if(admRetry('places',function(){loadAdmin()})) return; _loadFail(); return; }
       if(r&&!r.error) AREV=r.data||[];
       var p2=sb.from('place_subs').select('id,name,cat,gov,plan,promo_until,st,created_at').eq('st','approved').order('created_at',{ascending:false}).limit(100);
       var q=await _race(p2, 2500);
-      if(q&&q.__timeout){ try{ (window.__slowNote||function(){})(function(){ loadAdmin() }) }catch(e){} q=await p2; }
+      if(q&&q.__timeout){ try{ (window.__slowNote||function(){})(function(){ loadAdmin() },'places') }catch(e){} q=await p2; }
       if(q&&!q.error) APD=q.data||[]; else { var q2=await sb.from('place_subs').select('id,name,cat,gov,st,created_at').eq('st','approved').order('created_at',{ascending:false}).limit(100); if(q2&&!q2.error) APD=q2.data||[]; }
       paintAdmin();
       admOk('places');
