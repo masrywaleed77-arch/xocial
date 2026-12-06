@@ -5258,7 +5258,7 @@ function tagLabel(tg,c){
     var list=filtered();
     var _pg=0;try{var _ge=window.XDIR_EG||{};for(var _k in _ge){if(_k.indexOf('_l_')!==0&&_ge[_k]&&_ge[_k].length)_pg++;}}catch(e){}
     var _partial=(st.city==='all'&&_pg<27);
-    $('#dirCount').textContent=list.length?(list.length+' مكان'+(_partial&&!st.q?' · بيحمّل باقي المحافظات…':'')):'';
+    $('#dirCount').textContent=list.length?(list.length.toLocaleString('en-US')+' مكان'+(_partial&&!st.q?' · بيحمّل باقي المحافظات…':'')):'';
     var shown=list.slice(0,st.lim);$('#dirList').innerHTML=list.length?shown.map(card).join('')+(list.length>shown.length?'<button class="dirmore" id="dirMore">عرض المزيد ('+(list.length-shown.length)+')</button>':''):((st.cat!=='all'||st.city!=='all')&&!st.q?emptyFor(st.cat==='all'?'all':st.cat):
       '<div class="dirempty"><b>مفيش نتايج</b>جرّب كلمة تانية أو اختار فئة مختلفة.</div>');
     renderChips();
