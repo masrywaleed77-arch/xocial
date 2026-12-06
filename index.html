@@ -5212,7 +5212,7 @@ window.__nf=function(){return {drop:NFD,bySrc:NFS,kept:PLACES.length}};
   var SYN={'مطعم':'مطاعم','كافيه':'كافيهات','كافي':'كافيهات','صيدليه':'صيدليات','عياده':'عيادات','دكتور':'عيادات','طبيب':'عيادات','صنايعي':'صنايعيه','محل':'محلات','خدمه':'خدمات'};
   function tokHit(hay,q){var ts=q.split(' ');for(var i=0;i<ts.length;i++){var t=ts[i];if(!t)continue;if(hay.indexOf(t)>-1)continue;var s=SYN[t];if(s&&hay.indexOf(s)>-1)continue;if(t.length>3&&t.indexOf('ال')===0&&hay.indexOf(t.slice(2))>-1)continue;return false}return true}
   window.dirSearch=function(q){var n=norm(q);if(n.length<2)return[];var out=[];for(var i=0;i<PLACES.length&&out.length<8;i++){var p=PLACES[i];var hay=norm(cityOf(p.c).t+' '+p.n+' '+catOf(p.k).t+' '+(p.tg||'')+' '+(p.ad||''));if(tokHit(hay,n))out.push({id:p.id,n:p.n,k:catOf(p.k).t,c:cityOf(p.c).t})}return out};
-  window.dirOpenPlace=function(id){if(window.go)window.go('dir');setTimeout(function(){openPlace(id)},60)};
+  window.dirOpenPlace=function(id){if(window.go)window.go('dir');var _has=false;try{for(var _i=0;_i<PLACES.length;_i++)if(PLACES[_i].id===id){_has=true;break}}catch(e){}if(!_has&&window.xqById){var _x=window.xqById(id);if(_x){try{PLACES.push({id:_x.id,n:_x.name,k:_x.cat,c:_x.gov,s:'osm'})}catch(e){}}}setTimeout(function(){openPlace(id)},60)};
   window.XPLSHARE=function(placeId,name){
     try{
       var url=location.origin+location.pathname+'#place='+String(placeId);
@@ -8462,6 +8462,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
     var out=[];for(var z=0;z<hits.length&&z<8;z++)out.push(hits[z].p);
     return out;
   };
+  window.xqById=function(id){for(var k=1;k<=4;k++){var a=data[k];if(!a)continue;for(var i=0;i<a.length;i++)if(a[i].id===id)return a[i]}return null};
 })();
 </script>
 </body>
