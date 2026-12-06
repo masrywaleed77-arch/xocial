@@ -7360,6 +7360,9 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
     '.mpstat{display:flex;gap:14px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}',
     '.mpstat span{font-size:12px;color:var(--tx2)}',
     '.mpstat b{color:var(--tx);font-size:13px}',
+    '.mpsub{margin-top:9px;font-size:12.5px;line-height:1.7}',
+    '.mpsub .ok{color:#22c55e;font-weight:700}',
+    '.mpsub .no{color:#eab308;font-weight:700}',
     '.mpbtns{display:flex;gap:8px;margin-top:11px}',
     '.mpbtns button{flex:1;border:1px solid var(--line);background:transparent;color:var(--tx);border-radius:11px;padding:9px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}',
     '.mpbtns button.pri{background:var(--bl,#4f7cff);border-color:transparent;color:#fff}',
@@ -7446,6 +7449,13 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   }
 
   /* ---------- «مكاني» ---------- */
+  function subLine(p){
+    var pl=String((p&&p.plan)||'free');
+    var pu=(p&&p.promo_until)?Date.parse(p.promo_until):0;
+    var paid=(pl==='pro'||pl==='premium')&&(!pu||pu>Date.now());
+    if(paid) return '<span class="ok">الاشتراك: مفعّل لحد '+fmtD(p.promo_until)+'</span>';
+    return '<span class="no">الاشتراك: مش مفعّل</span>';
+  }
   function statusOf(s){
     if(s==='approved') return {c:'ok',t:'منشور'};
     if(s==='rejected') return {c:'rj',t:'مرفوض'};
@@ -7465,6 +7475,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
         '<span class="mpst '+s.c+'">'+s.t+'</span></div>'+
         (p.st==='rejected'&&p.note?'<div class="mpnote">سبب الرفض: '+E(p.note)+'</div>':'')+
         '<div class="mpstat"><span>مشاهدات <b>'+arN(p.views||0)+'</b></span><span>نقرات تليفون <b>'+arN(p.clicks||0)+'</b></span></div>'+
+        '<div class="mpsub">'+subLine(p)+'</div>'+
         '<div class="mpbtns"><button class="pri" data-mpe="'+E(p.id)+'">تعديل البيانات</button><button data-mpv="'+E(p.id)+'">معاينة</button></div>'+
       '</div>';
     }).join('')+codeCardHtml();
@@ -7511,7 +7522,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
         MY=(window.__PLMOCK_MINE||[]).slice(); paintMine(); BUSY=false; return;
       }
       if(typeof sb==='undefined'||!sb||!sb.from){ BUSY=false; return; }
-      var r=await sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st,note,created_at').eq('uid',me.id).order('created_at',{ascending:false});
+      var r=await sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,st,note,created_at,plan,promo_until').eq('uid',me.id).order('created_at',{ascending:false});
       if(r&&r.error){ if(box) box.innerHTML='<div class="mpempty">مش قادرين نجيب بياناتك دلوقتي. جرّب تاني.</div>'; BUSY=false; return; }
       MY=(r&&r.data)||[];
       await fillStats();
