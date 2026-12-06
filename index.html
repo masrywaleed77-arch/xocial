@@ -4544,7 +4544,7 @@ window.XV=xvOpen; /* للاختبار */
     if(!d||!d.t)return;
     if(d.t==='call'&&d.f){openChatWith(d.f);setTimeout(function(){pickupCall(d.f,d.c)},400);if(d.a==='answer')setTimeout(function(){try{if(CALL&&CALL.role==='in')acceptCall()}catch(e){}},1800);else if(d.a==='decline')setTimeout(function(){try{if(CALL&&CALL.role==='in')endCall(true)}catch(e){}},1500);return}
     if(d.t==='msg'&&d.f){openChatWith(d.f);return}
-    if(d.t==='post'&&d.p){try{openPostFromNotif(d.p,d.m||'')}catch(e){}return}
+    if(d.t==='post'&&d.p){try{openPostFromNotif(d.p,d.m||'')}catch(e){}return}     if(d.t==='place'||d.t==='renew'){try{go('myplace');return}catch(e){}}
     try{go('notifs')}catch(e){}
   }
   function deepLink(){
