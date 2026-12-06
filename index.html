@@ -6023,8 +6023,22 @@ function closeOv(){const o=$('#pgxOv');if(o)o.classList.remove('show')}
 let FAV=null,FCV=null;
 function fileRow(lbl,id){return '<div class="pgx-frow"><button type="button" data-file="'+id+'">📷 '+lbl+'</button><span id="'+id+'Name"></span></div>'}
 function catOptions(sel){return CATS.map(c=>'<option '+(c===sel?'selected':'')+'>'+c+'</option>').join('')}
-function pgTel(p){var v=String(p.ph||'').replace(/[^0-9]/g,'');if(!v)return null;return /^19\d{3}$/.test(v)?'tel:'+v:'tel:+2'+v.replace(/^0?/,'0')}
-function pgWa(p){var v=String(p.wa||p.ph||'').replace(/[^0-9]/g,'');if(!/^0?1\d{9}$/.test(v))return null;return 'https://wa.me/2'+v.replace(/^0?/,'0')+'?text='+encodeURIComponent('السلام عليكم، وصلت ليكم من Xocial بخصوص '+(p.name||''))}
+function pgLocal(v){var d=String(v==null?'':v).replace(/[^0-9]/g,'');if(d.indexOf('0020')===0)d=d.slice(2);if(d.indexOf('20')===0&&d.length===12)d='0'+d.slice(2);if(d.length===10&&d.charAt(0)=='1')d='0'+d;return d}
+function pgTel(p){
+ var raw=String(p.ph==null?'':p.ph).split(/[;,\u060C]/)[0];
+ var d=pgLocal(raw);if(!d)return null;
+ if(/^19\d{3}$/.test(d))return 'tel:'+d;
+ if(/^0\d{9,10}$/.test(d))return 'tel:+20'+d.slice(1);
+ if(/^20\d{9}$/.test(d))return 'tel:+'+d;
+ if(/^0\d{8}$/.test(d))return 'tel:+20'+d.slice(1);
+ if(/^1\d{9}$/.test(d))return 'tel:+20'+d;
+ return null;
+}
+function pgWa(p){
+ var raw=String(p.wa==null?'':p.wa).split(/[;,\u060C]/)[0]||p.ph;
+ var d=pgLocal(raw);if(!/^01\d{9}$/.test(d))return null;
+ return 'https://wa.me/20'+d.slice(1)+'?text='+encodeURIComponent('السلام عليكم، وصلت ليكم من Xocial بخصوص '+(p.n||''));
+}
 function pgPrice(v){var t=String(v==null?'':v).trim();if(!t)return '';var n=Number(t.replace(/[^0-9.]/g,''));if(!isFinite(n)||n<=0)return '';return (n%1?n.toFixed(2):String(n))+' ج.م'}
 function pgMerchantHtml(p){
  let out='';
