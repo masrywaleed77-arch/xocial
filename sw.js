@@ -16,10 +16,10 @@ function b64u(s){
   for(var i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);
   return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
-self.addEventListener('install',function(e){self.skipWaiting();try{e.waitUntil(caches.open('xoc-v246').then(function(c){return c.addAll(['./fonts/plex-arabic-400.woff2','./fonts/plex-arabic-700.woff2','./fonts/plex-latin-400.woff2','./fonts/plex-latin-700.woff2']).catch(function(){})}))}catch(x){}});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!=='xoc-v246'}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener('install',function(e){self.skipWaiting();try{e.waitUntil(caches.open('xoc-v247').then(function(c){return c.addAll(['./fonts/plex-arabic-400.woff2','./fonts/plex-arabic-700.woff2','./fonts/plex-latin-400.woff2','./fonts/plex-latin-700.woff2']).catch(function(){})}))}catch(x){}});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!=='xoc-v247'}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 /* كاش: الخطوط من الكاش، والصفحة من الكاش مع تحديث في الخلفية */
-var CACHE='xoc-v246';
+var CACHE='xoc-v247';
 var PRE=['./fonts/plex-arabic-400.woff2','./fonts/plex-arabic-700.woff2','./fonts/plex-latin-400.woff2','./fonts/plex-latin-700.woff2'];
 self.addEventListener('fetch',function(e){
   var req=e.request;
