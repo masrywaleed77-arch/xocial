@@ -30,7 +30,7 @@ module.exports = function (req,res){
   try{ if(d&&d.t) when=new Date(d.t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}); }catch(e){}
   var initial=(name.trim().charAt(0)||'✕');
   var ogImg='https://xocial.vercel.app/og.png';
-  try{ var _mm=(d&&d.m)?String(d.m):''; if(_mm&&/\.(jpe?g|png|webp|gif|avif)$/i.test(_mm)){ ogImg='https://zrztpsecsdvcmgkbygeu.supabase.co/storage/v1/object/public/pubimg/'+_mm.split('/').map(encodeURIComponent).join('/'); } }catch(e){}
+  try{ var _mm=(d&&d.m)?String(d.m):''; if(!isProfile&&_mm&&!/36621aa9ea9b47c5ace7655806fa68db|3c1e3d583e9d4b81bc07169918f6f207/.test(_mm)&&/\.(jpe?g|png|webp|gif|avif)$/i.test(_mm)){ ogImg='https://zrztpsecsdvcmgkbygeu.supabase.co/storage/v1/object/public/pubimg/'+_mm.split('/').map(encodeURIComponent).join('/'); } }catch(e){}
   var html='<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8">'
    +'<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
    +'<title>'+esc(title)+'</title>'
