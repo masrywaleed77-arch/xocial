@@ -29,6 +29,8 @@ module.exports = function (req,res){
   var when='';
   try{ if(d&&d.t) when=new Date(d.t).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}); }catch(e){}
   var initial=(name.trim().charAt(0)||'✕');
+  var ogImg='https://xocial.vercel.app/og.png';
+  try{ var _mm=(d&&d.m)?String(d.m):''; if(_mm&&/\.(jpe?g|png|webp|gif|avif)$/i.test(_mm)){ ogImg='https://zrztpsecsdvcmgkbygeu.supabase.co/storage/v1/object/public/pubimg/'+_mm.split('/').map(encodeURIComponent).join('/'); } }catch(e){}
   var html='<!DOCTYPE html>\n<html lang="ar" dir="rtl"><head><meta charset="utf-8">'
    +'<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
    +'<title>'+esc(title)+'</title>'
@@ -38,13 +40,13 @@ module.exports = function (req,res){
    +'<meta property="og:title" content="'+esc(title)+'">'
    +'<meta property="og:description" content="'+esc(desc)+'">'
    +'<meta property="og:url" content="'+esc(ogUrl)+'">'
-   +'<meta property="og:image" content="https://xocial.vercel.app/og.png">'
-   +'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+   +'<meta property="og:image" content="'+esc(ogImg)+'">'
+   +(ogImg.indexOf('pubimg')>0?'':'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">')
    +'<meta property="og:locale" content="ar_EG">'
    +'<meta name="twitter:card" content="summary_large_image">'
    +'<meta name="twitter:title" content="'+esc(title)+'">'
    +'<meta name="twitter:description" content="'+esc(desc)+'">'
-   +'<meta name="twitter:image" content="https://xocial.vercel.app/og.png">'
+   +'<meta name="twitter:image" content="'+esc(ogImg)+'">'
    +'<link rel="icon" href="/favicon.ico">'
    +'<style>:root{--bg:#0b1220;--card:#141c2b;--line:#243044;--tx:#eaf0f8;--tx2:#9aa8bd;--acc:#6c5ce7;--acc2:#2ecc9b}'
    +'*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}'
@@ -59,7 +61,7 @@ module.exports = function (req,res){
    +'.foot{text-align:center;color:var(--tx2);font-size:12px;margin-top:18px;line-height:1.7}</style></head><body>'
    +'<div class="wrap"><div class="brand"><span class="dot">✕</span><span>Xocial · اكسوشيال</span></div>'
    +'<div class="card"><div class="who"><div class="av">'+esc(initial)+'</div><div><b>'+esc(name||(isProfile?'بروفايل على Xocial':'منشور على Xocial'))+'</b><small>'+esc(when)+'</small></div></div>'
-   +'<div class="txt">'+esc(text||(isProfile?'شوف البروفايل جوه التطبيق.':'افتح المنشور جوه تطبيق Xocial.'))+'</div></div>'
+   +'<div class="txt">'+esc(text||(isProfile?'شوف البروفايل جوه التطبيق.':'افتح المنشور جوه تطبيق Xocial.'))+'</div>'+(ogImg.indexOf('pubimg')>0?('<div style="margin-top:12px"><img src="'+esc(ogImg)+'" alt="" style="width:100%;border-radius:14px;display:block"></div>'):'')+'</div>'
    +'<a class="cta" href="'+esc(openUrl)+'">افتح في التطبيق</a>'
    +'<div class="hint">لو مش عندك حساب، سجّل في ثانية — مجاني ومن غير رقم تليفون.</div>'
    +'<div class="foot">Xocial — تواصل، شارك، كن أنت.</div></div></body></html>';
