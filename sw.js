@@ -16,10 +16,37 @@ function b64u(s){
   for(var i=0;i<b.length;i++)t+=String.fromCharCode(b[i]);
   return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
-self.addEventListener('install',function(){self.skipWaiting()});
-self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
-/* handler فارغ للـ fetch عشان شرط قابلية التثبيت — من غير تخزين كاش */
-self.addEventListener('fetch',function(){});
+self.addEventListener('install',function(e){self.skipWaiting();try{e.waitUntil(caches.open('xoc-v233').then(function(c){return c.addAll(['./fonts/plex-arabic-400.woff2','./fonts/plex-arabic-700.woff2','./fonts/plex-latin-400.woff2','./fonts/plex-latin-700.woff2']).catch(function(){})}))}catch(x){}});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!=='xoc-v233'}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
+/* كاش: الخطوط من الكاش، والصفحة من الكاش مع تحديث في الخلفية */
+var CACHE='xoc-v233';
+var PRE=['./fonts/plex-arabic-400.woff2','./fonts/plex-arabic-700.woff2','./fonts/plex-latin-400.woff2','./fonts/plex-latin-700.woff2'];
+self.addEventListener('fetch',function(e){
+  var req=e.request;
+  if(req.method!=='GET')return;
+  var url;
+  try{url=new URL(req.url)}catch(x){return}
+  if(url.origin!==self.location.origin)return;
+  if(url.pathname.indexOf('/api/')>=0)return;
+  var isAsset=/\.(woff2|png|jpg|jpeg|webp|svg|ico|mp3)$/i.test(url.pathname);
+  if(isAsset){
+    e.respondWith(caches.open(CACHE).then(function(c){
+      return c.match(req).then(function(hit){
+        if(hit)return hit;
+        return fetch(req).then(function(res){try{if(res&&res.ok)c.put(req,res.clone())}catch(x){}return res});
+      });
+    }));
+    return;
+  }
+  if(req.mode==='navigate'){
+    e.respondWith(caches.open(CACHE).then(function(c){
+      return c.match(req,{ignoreSearch:true}).then(function(hit){
+        var net=fetch(req).then(function(res){try{if(res&&res.ok)c.put(req,res.clone())}catch(x){}return res}).catch(function(){return hit});
+        return hit||net;
+      });
+    }));
+  }
+});
 self.addEventListener('push',function(e){
   var d={};
   try{d=e.data?e.data.json():{}}catch(x){try{d={body:e.data.text()}}catch(x2){}}
