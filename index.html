@@ -6202,7 +6202,9 @@ async function savePage(pid){
  d.name=name;d.desc=($('#pfDesc').value||'').trim();d.cat=$('#pfCat').value;
  const gv=function(id){const el=$('#'+id);return el?String(el.value||'').trim():''};
  d.addr=gv('pfAddr');d.ph=gv('pfPh');d.wa=gv('pfWa')||d.ph;d.hrs=gv('pfHrs');
+ const _op=(pid&&D.pages[pid].prods)||[];
  d.prods=pgReadProds(pid?D.pages[pid].prods:null);
+ if(_op.length&&!d.prods.length){if(!(await xcf('تحذف كل منتجات الصفحة؟','الصفحة هتتحفظ من غير أي منتج، والزوار مش هيشوفوا حاجة للطلب.','احذف المنتجات')))return}
  d.imgs=(window.__pgImgs||[]).slice();
  const _fi=$('#pfImgIn');
  let _imgOk=0,_imgFail=0;
