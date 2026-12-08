@@ -5876,7 +5876,7 @@ window.XPLPAGE=function(placeId,ownerUid){
 window.XPLLINK=function(pid,placeId){
  try{const p=D.pages[pid];if(!p||!placeId)return false;if(String(p.pl||'')===String(placeId))return false;
   p.pl=String(placeId);var _bad=function(){try{delete p.pl}catch(e){};try{toast('تعذّر ربط الصفحة بالمكان، جرّب تاني')}catch(e){}};
-  try{putDoc('pg',pid,p).then(function(r){if(!r||r.error)_bad()},_bad)}catch(e){_bad()};return true}catch(e){return false}
+  try{putDoc('pg',pid,p).then(function(r){if(!r||r.error)_bad();else try{toast('اتربطت بالمكان ✓')}catch(e){}},_bad)}catch(e){_bad()};return true}catch(e){return false}
 };
 window.XPLMYPG=function(uid){
  try{const out=[];for(const k of Object.keys(D.pages)){const p=D.pages[k];if(p&&String(p.uid||'')===String(uid))out.push({id:k,name:p.name||'',ts:p.ts||0})}
@@ -7724,13 +7724,14 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       if(isDemo()){
         (window.__PLMOCK_APPROVED||[]).forEach(pushPlace);
         try{ if(typeof window.__dirRender==='function') window.__dirRender(); }catch(e){}
-        return;
+        return true;
       }
-      if(typeof sb==='undefined'||!sb||!sb.from) return;
+      if(typeof sb==='undefined'||!sb||!sb.from) return true;
       var r=await sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos,plan,promo_until').eq('st','approved');
       if(r&&r.error){ r=await sb.from('place_subs').select('id,name,cat,gov,addr,phone,wa,hours,about,photos').eq('st','approved'); }
       if(r&&!r.error&&r.data){ r.data.forEach(pushPlace); try{ if(typeof window.__dirRender==='function') window.__dirRender(); }catch(e){} }
-    }catch(e){}
+      return !!(r&&!r.error);
+    }catch(e){ return false }
   }
 
   /* ---------- counters ---------- */
@@ -7802,7 +7803,6 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       var pid=b.getAttribute('data-pickpg'), pl=b.getAttribute('data-pickpl');
       if(window.XPLLINK)window.XPLLINK(pid,pl);
       if(window.XPLCV)window.XPLCV();
-      toast('اتربطت بالمكان ✓');
       if(window.XPLOPEN)window.XPLOPEN(pid);
     }});
   }
@@ -7912,7 +7912,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
         msg.innerHTML='<b style="color:#22c55e">تم التفعيل ✓</b> المكان بقى مدفوع لحد '+fmtD(d.promo_until);
         inp.value='';
         loadMine();
-        try{ mergeApproved(); if(typeof render==='function') render(); }catch(e){}
+        try{ if(!(await mergeApproved())){if(typeof toast==='function')toast('اتحفظ، بس الدليل محتاج تحديث — اعمل ريفريش للصفحة')} if(typeof render==='function') render(); }catch(e){}
       } else {
         msg.textContent=(d&&d.msg)||'الكود مش صح.';
       }
@@ -8118,7 +8118,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       if(!d||!d.ok){ if(typeof toast==='function') toast((d&&d.msg)||'تعذّر'); return }
       if(typeof toast==='function') toast(ok?('اتجدّد لحد '+fmtD(d.promo_until)):'اترفض');
       await loadAdmin();
-      try{ await mergeApproved(); if(typeof render==='function') render(); }catch(e){}
+      try{ if(!(await mergeApproved())){if(typeof toast==='function')toast('اتحفظ، بس الدليل محتاج تحديث — اعمل ريفريش للصفحة')} if(typeof render==='function') render(); }catch(e){}
     }catch(e){ if(typeof toast==='function') toast('تعذّر') }
   }
   async function setPaid(id,on){
@@ -8129,7 +8129,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
     if(isDemo()){
       for(var i=0;i<APD.length;i++) if(String(APD[i].id)===String(id)){ APD[i].plan=patch.plan; APD[i].promo_until=patch.promo_until }
       paintAdmin(); if(typeof toast==='function') toast(on?'اتفعّل الدفع ✓':'اتشال الدفع');
-      try{ mergeApproved(); if(typeof render==='function') render(); }catch(e){}
+      try{ if(!(await mergeApproved())){if(typeof toast==='function')toast('اتحفظ، بس الدليل محتاج تحديث — اعمل ريفريش للصفحة')} if(typeof render==='function') render(); }catch(e){}
       return;
     }
     try{
@@ -8137,7 +8137,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       if(r&&r.error){ if(typeof toast==='function') toast('تعذّر الحفظ: '+((r.error&&r.error.message)||'')); return; }
       if(typeof toast==='function') toast(on?('الدفع اتفعّل لحد '+new Date(until).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'})):'اتشال الدفع');
       await loadAdmin();
-      try{ await mergeApproved(); if(typeof render==='function') render(); }catch(e){}
+      try{ if(!(await mergeApproved())){if(typeof toast==='function')toast('اتحفظ، بس الدليل محتاج تحديث — اعمل ريفريش للصفحة')} if(typeof render==='function') render(); }catch(e){}
     }catch(e){ if(typeof toast==='function') toast('تعذّر الحفظ'); }
   }
   function fmtD(x){ try{ return new Date(x).toLocaleDateString('ar-EG',{day:'numeric',month:'long',year:'numeric'}) }catch(e){ return '' } }
