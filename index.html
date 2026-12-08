@@ -6197,9 +6197,10 @@ async function savePage(pid){
  d.prods=pgReadProds();
  d.imgs=(window.__pgImgs||[]).slice();
  const _fi=$('#pfImgIn');
+ let _imgOk=0,_imgFail=0;
  if(_fi&&_fi.files&&_fi.files.length){
   for(const f of [].slice.call(_fi.files)){
-   try{const r=await upMedia(f);if(r&&r.id)d.imgs.push(r.id)}catch(e){}
+   try{const r=await upMedia(f);if(r&&r.id){d.imgs.push(r.id);_imgOk++}else _imgFail++}catch(e){_imgFail++}
   }
   window.__pgImgs=d.imgs.slice();
  }
@@ -6207,11 +6208,15 @@ async function savePage(pid){
  if(FAV){const r=await upMedia(FAV);if(r)d.av=r.id}
  if(FCV){const r=await upMedia(FCV);if(r)d.cv=r.id}
  const id=pid||rid();
- const r=await putDoc('pg',id,d);if(r.error){toast('تعذّر الحفظ: '+r.error.message);return}
+ let r;
+ try{r=await putDoc('pg',id,d)}catch(e){toast('تعذّر الحفظ، جرّب تاني');return}
+ if(!r||r.error){toast('تعذّر الحفظ: '+((r&&r.error&&r.error.message)||'مشكلة في الاتصال'));return}
  window.__pgPre=null;
  D.pages[id]=d;
- if(!pid){const k=id+'_'+kk(me.id);const m={pg:id,uid:me.id,role:'follower',st:'ok',ts:Date.now()};await putDoc('pgm',k,m);D.pgm[k]=m}
- closeOv();toast(pid?'اتحفظت التعديلات':'اتعملت الصفحة');cur.pg=id;go('page');renderPageDetail();
+ if(!pid){try{const k=id+'_'+kk(me.id);const m={pg:id,uid:me.id,role:'follower',st:'ok',ts:Date.now()};await putDoc('pgm',k,m);D.pgm[k]=m}catch(e){}}
+ closeOv();toast(pid?'اتحفظت التعديلات':'اتعملت الصفحة');
+ if(_imgFail)setTimeout(function(){toast(_imgOk+' صورة اترفعت، و'+_imgFail+' فشلت. جرّب ترفعهم تاني من تعديل الصفحة')},1400);
+ cur.pg=id;go('page');renderPageDetail();
 }
 async function saveGroup(gid){
  const name=($('#gfName').value||'').trim();if(!name){toast('اكتب اسم الجروب');return}
