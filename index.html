@@ -3358,9 +3358,9 @@ async function admCheckSuspended(){
   if(!me||!me.id||me.id==='local')return;
   admSuspInit();
   if(typeof DEMO!=='undefined'&&DEMO){if(SUSP[me.id])admShowSusp(SUSP[me.id]);return}
-  var r=await sb.from('profiles').select('suspended,suspend_reason').eq('id',me.id).limit(1);
-  var p=r&&r.data&&r.data[0];
-  if(p&&p.suspended)admShowSusp({reason:p.suspend_reason||''});
+  var r=await sb.rpc('my_suspension');
+  var p=r&&r.data;
+  if(p&&p.suspended)admShowSusp({reason:p.reason||''});
  }catch(e){}
 }
 window.admCheckSuspended=admCheckSuspended;
