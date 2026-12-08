@@ -2699,7 +2699,7 @@ privacy:['سياسة الخصوصية',`<p class="lgn">⚠️ مسودة بلغ�
 
 
 const svKey=id=>kk(me.id)+'_'+id,isSaved=id=>!!S.saves[svKey(id)];
-function svToggle(id){if(!id)return;closeAll();const k=svKey(id);if(S.saves[k]){del('saves',k);toast('اتشال من العناصر المحفوظة')}else{put('saves',k,{pid:id,uid:me.id,ts:Date.now()});toast('اتحفظ في العناصر المحفوظة');try{XPush.nudge()}catch(e){}}}
+function svToggle(id){if(!id)return;closeAll();const k=svKey(id);if(S.saves[k]){del('saves',k,null,function(){toast('اتشال من العناصر المحفوظة')})}else{put('saves',k,{pid:id,uid:me.id,ts:Date.now()},null,function(){toast('اتحفظ في العناصر المحفوظة');try{XPush.nudge()}catch(e){}})}}
 async function openSaved(){closeAll();const o=$('#svw'),b=$('#svwB');o.hidden=false;b.innerHTML='<p class="lgn" style="margin:12px">جاري التحميل...</p>';
 const rows=Object.entries(S.saves).filter(([,v])=>v.uid===me.id).sort((a,b)=>b[1].ts-a[1].ts);
 if(!rows.length){b.innerHTML='<p class="lgn" style="margin:12px">مفيش عناصر محفوظة لسه. من زرار "مشاركة" تحت أي منشور اختار "حفظ في العناصر المحفوظة".</p>';return}
@@ -3079,7 +3079,7 @@ document.addEventListener('click',e=>{const t=e.target;let b;
  else if(t.closest('#stPriv'))setPrivate(!me.private);else if(t.closest('#inviteBtn')||t.closest('#inviteBtn2')||t.closest('#stInvite')){closeAll();invSheet()}});
 function rlGate(c){try{var L={posts:[20000,30],cm:[4000,120],ms:[1500,300],rx:[700,300],fw:[3000,40]};var r=L[c];if(!r)return{ok:true};var k='rlq_'+c,now=Date.now(),a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(e){a=[]}a=a.filter(function(t){return now-t<3600000});if(r[0]&&a.length&&(now-a[a.length-1])<r[0])return{ok:false,msg:(c==='ms'?'استنى لحظة قبل ما تبعت رسالة تانية':'استنى شوية قبل ما تنشر تاني')};if(a.length>=r[1])return{ok:false,msg:'وصلت لحد النشر في الساعة، جرب بعد شوية'};a.push(now);try{localStorage.setItem(k,JSON.stringify(a))}catch(e){}return{ok:true}}catch(e){return{ok:true}}}
 function put(c,id,d,onFail,onOk){if(!S[c][id]){var _g=rlGate(c);if(!_g.ok){toast(_g.msg);return}}const prev=S[c][id];S[c][id]=d;draw();sb.from('docs').upsert({col:c,id,ts:d.ts||Date.now(),data:d}).then(x=>{if(x.error){prev?S[c][id]=prev:delete S[c][id];draw();toast('تعذّر الحفظ: '+x.error.message);try{if(onFail)onFail(x.error)}catch(e){}}else{PUTSND[c]&&snd(PUTSND[c]);try{if(onOk)onOk()}catch(e){}}})}
-function del(c,id,onFail,onOk){const prev=S[c][id];delete S[c][id];draw();try{if(c==='posts'&&prev&&prev.m&&prev.m.pu)sb.storage.from('pubimg').remove([prev.m.pu])}catch(e){}sb.from('docs').delete().eq('col',c).eq('id',id).select().then(x=>{if(x.error||!(x.data&&x.data.length)){if(prev)S[c][id]=prev;draw();toast('تعذّر الحذف');try{if(onFail)onFail(x&&x.error)}catch(e){}}else{try{if(onOk)onOk()}catch(e){}}})}
+function del(c,id,onFail,onOk){const prev=S[c][id];delete S[c][id];draw();try{if(c==='posts'&&prev&&prev.m&&prev.m.pu)sb.storage.from('pubimg').remove([prev.m.pu])}catch(e){}return sb.from('docs').delete().eq('col',c).eq('id',id).select().then(x=>{if(x.error||!(x.data&&x.data.length)){if(prev)S[c][id]=prev;draw();toast('تعذّر الحذف');try{if(onFail)onFail(x&&x.error)}catch(e){}}else{try{if(onOk)onOk()}catch(e){}}})}
 async function need(ids){const m=[...new Set(ids.filter(i=>i&&!N[i]&&i!==me.id))];if(!m.length)return;const x=await profs(q=>q.in('id',m));(x.data||[]).forEach(p=>N[p.id]=p);try{var _pc={},_pk=Object.keys(N).slice(0,300);_pk.forEach(function(k){var p=N[k]||{};_pc[k]={id:p.id,name:p.name,avatar:p.avatar,color:p.color,verified:p.verified,cover_path:p.cover_path}});localStorage.setItem("xc_n",JSON.stringify(_pc))}catch(e){}draw()}
 const RF={};
 var BOOTP=null,BOOTM=null,BOOTU={};
@@ -3290,13 +3290,6 @@ async function doDelete(){
   y.disabled=true;y.textContent='بيتمسح...';
   try{
     var uid=me.id;
-    for(var i=0;i<2;i++){
-      var bk=i?'covers':'media';
-      try{
-        var ls=await sb.storage.from(bk).list(uid,{limit:1000});
-        if(ls&&ls.data&&ls.data.length){await sb.storage.from(bk).remove(ls.data.map(function(f){return uid+'/'+f.name}))}
-      }catch(e){}
-    }
     var r=await sb.rpc('delete_my_account');
     if(r&&r.error){
       var msg=String(r.error.message||'');
@@ -3307,6 +3300,13 @@ async function doDelete(){
         toast('ماحصلش الحذف: '+msg.slice(0,80));
       }
       return;
+    }
+    for(var i=0;i<2;i++){
+      var bk=i?'covers':'media';
+      try{
+        var ls=await sb.storage.from(bk).list(uid,{limit:1000});
+        if(ls&&ls.data&&ls.data.length){await sb.storage.from(bk).remove(ls.data.map(function(f){return uid+'/'+f.name}))}
+      }catch(e){}
     }
     toast('اتمسح حسابك. شكرًا لوقتك على Xocial.');
     try{await sb.auth.signOut()}catch(e){}
@@ -5665,7 +5665,10 @@ window.CHX=(function(){
   else if(st.editing){b.hidden=false;b.innerHTML='';const s=document.createElement('span');s.textContent='✏️ تعديل الرسالة';const x=document.createElement('span');x.className='x';x.textContent='×';x.onclick=()=>{st.editing=null;$('#chInp').value='';rpBar()};b.appendChild(s);b.appendChild(x)}
   else b.hidden=true}
  function filterMsgs(q){$$('#chMsgs .mg').forEach(el=>{el.style.display=!q||el.textContent.includes(q)?'':'none'})}
- function doClear(){Object.keys(S.ms).forEach(id=>{const m=S.ms[id];if((m.from===me.id&&m.to===cur)||(m.from===cur&&m.to===me.id))del('ms',id)});toast('اتمسحت المحادثة')}
+ function doClear(){const ids=Object.keys(S.ms).filter(function(id){const m=S.ms[id];return (m.from===me.id&&m.to===cur)||(m.from===cur&&m.to===me.id)});if(!ids.length)return;
+  let fail=0;
+  Promise.all(ids.map(function(id){return Promise.resolve(del('ms',id)).then(function(){if(S.ms[id])fail++})})).then(function(){
+   toast(fail?('مقدرتش أمسح '+fail+' من '+ids.length+' رسالة، جرّب تاني'):'اتمسحت المحادثة')})}
  function clearChat(){cfm('تمسح كل رسائل المحادثة دي؟','مش هتقدر ترجعهم تاني.','أيوه، امسح',doClear)}
  function optsMenu(){if($('#chThread').hidden)return toast('افتح محادثة الأول');
   const isM=!!muted[cur],items=[
@@ -6085,7 +6088,7 @@ function grShare(gid){
   }
   async function leaveGroup(gid){
  const k=gid+'_'+kk(me.id);
- if(D.gm[k]){await delDoc('gm',k);delete D.gm[k];toast('خرجت من الجروب')}
+ if(D.gm[k]){const lr=await delDoc('gm',k);if(lr&&lr.error){toast('تعذّر الخروج من الجروب، جرّب تاني');return}delete D.gm[k];toast('خرجت من الجروب')}
  rerender();
 }
 
@@ -6610,7 +6613,7 @@ async function rlShow(){
 function rlStop(){const root=$('#v-reels');if(RL.obs)RL.obs.disconnect();if(root)root.querySelectorAll('video').forEach(v=>v.pause());try{rlCmClose()}catch(e){}}
 async function rlReact(card){
  const id=card.dataset.xid,g=card.dataset.xg==='1',col=g?'grx':'rx',store=g?D.grx:S.rx,k=id+'_'+kk(me.id);
- if(store[k]){await delDoc(col,k);delete store[k]}
+ if(store[k]){const dr=await delDoc(col,k);if(dr&&dr.error){toast('تعذّر إلغاء التفاعل');return}delete store[k]}
  else{const v={pid:id,uid:me.id,e:'❤️',ts:Date.now()};const r=await putDoc(col,k,v);if(r.error){toast('تعذّر التفاعل');return}store[k]=v}
  const it=RL.items.find(i=>i.id===id&&(i.g?1:0)===(g?1:0));const b=card.querySelector('[data-xrl]');
  if(b&&it){const m=store[k],n=Object.values(store).filter(r=>r.pid===id).length;b.className=m?'on':'';b.innerHTML=(m?esc(m.e):'❤️')+'<small>'+n+'</small>'}
