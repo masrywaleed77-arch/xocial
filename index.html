@@ -5370,6 +5370,7 @@ function tagLabel(tg,c){
     return d;
   }
   function openPlace(id){
+    try{ if(/^ps_/.test(String(id))&&window.__plHit){ var _k='ppimp_'+id,_now=Date.now(); window.__ppImp=window.__ppImp||{}; if(_now-(window.__ppImp[_k]||0)>30000){ window.__ppImp[_k]=_now; window.__plHit(String(id).slice(3),'view'); } } }catch(e){}
     var p=null;for(var i=0;i<PLACES.length;i++)if(PLACES[i].id===id)p=PLACES[i];
     if(!p){if(window.xqById){var _x=window.xqById(id);if(_x){p={id:_x.id,n:_x.name,k:_x.cat,c:_x.gov,s:'osm',__xq:1};try{PLACES.push(p)}catch(e){}if(_x.gov&&window.dirFetchGov){window.dirFetchGov(_x.gov,function(){var _r=(window.XDIR_EG||{})[_x.gov]||[];for(var _i2=0;_i2<_r.length;_i2++){if(_r[_i2].id===id){for(var _j=0;_j<PLACES.length;_j++){if(PLACES[_j].id===id&&PLACES[_j].__xq){PLACES[_j]=_r[_i2];break}}openPlace(id);break}}})}}}if(!p)return;}
     var d=placePage(),c=catOf(p.k),src=SRC[p.s]||null;if(p.u)src=null;else if(p.su&&src&&/^https:\/\//.test(p.su))src={n:src.n,u:p.su};
@@ -7707,9 +7708,10 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       if(isDemo()){ window.__PLHITS=(window.__PLHITS||0)+1; return; }
       if(typeof sb==='undefined'||!sb||!sb.rpc) return;
       var vis=null; try{ vis=localStorage.getItem('xs_vis'); if(!vis){ vis='v'+Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('xs_vis',vis); } }catch(e){}
-      sb.rpc('place_hit',{p_id:String(pid).replace(/^ps_/,''),p_kind:kind,p_vis:vis});
+      sb.rpc('place_hit',{p_id:String(pid).replace(/^ps_/,''),p_kind:kind,p_vis:vis}).then(null,function(e){ try{ console.warn('place_hit failed',kind,e&&(e.message||e)) }catch(_){} });
     }catch(e){}
   }
+  try{ window.__plHit=hit; }catch(e){}
   function injectPill(){
     try{
       if(!CURPL||String(CURPL).indexOf('ps_')!==0) return;
@@ -7726,7 +7728,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       var card=e.target&&e.target.closest?e.target.closest('#dirList .dircard, .xsrp-i'):null;
       if(card){
         var pid=card.dataset.p||card.dataset.pid;
-        if(pid){ CURPL=pid; hit(String(pid).replace(/^ps_/,''),'view'); setTimeout(injectPill,450); setTimeout(injectPill,1200); }
+        if(pid){ CURPL=pid; setTimeout(injectPill,450); setTimeout(injectPill,1200); }
         return;
       }
       var a=e.target&&e.target.closest?e.target.closest('a[href^="tel:"],a[href*="wa.me"],button[data-ppcall],button[data-ppwa]'):null;
@@ -7797,7 +7799,7 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
         '<div class="sub">'+E(catName(p.cat))+' · '+E(p.gov||'—')+'</div></div>'+
         '<span class="mpst '+s.c+'">'+s.t+'</span></div>'+
         (p.st==='rejected'&&p.note?'<div class="mpnote">سبب الرفض: '+E(p.note)+'</div>':'')+
-        '<div class="mpstat"><span>مشاهدات <b>'+arN(p.views||0)+'</b></span><span>نقرات تليفون <b>'+arN(p.clicks||0)+'</b></span></div>'+
+        '<div class="mpstat"><span>فتحات الصفحة <b>'+arN(p.views||0)+'</b></span><span>ضغطات الاتصال والواتساب <b>'+arN(p.clicks||0)+'</b></span></div>'+
         '<div class="mpsub">'+subLine(p)+'</div>'+
         rnHtmlFor(p)+
         '<div class="mpbtns" style="flex-wrap:wrap"><button class="pri" data-mpe="'+E(p.id)+'">تعديل البيانات</button><button data-mpv="'+E(p.id)+'">معاينة</button>'+pgBtnFor(p)+'<button data-mpshare="'+E(p.id)+'">شارك المكان</button></div>'+
