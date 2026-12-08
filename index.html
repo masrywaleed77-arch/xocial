@@ -2670,7 +2670,7 @@ const blkSave=()=>{try{const o={};BLK.forEach(k=>o[k]=true);localStorage.setItem
 const noTbl=e=>e&&/42P01|PGRST205|PGRST204|does not exist|schema cache/i.test((e.code||'')+(e.message||''));
 async function loadBlocks(){if(typeof DEMO!=='undefined'&&DEMO)return;try{const r=await sb.from('blocks').select('blocked');if(!r.error&&r.data){r.data.forEach(x=>BLK.add(x.blocked));blkSave();draw()}}catch(e){}}
 async function blockUser(u){if(!u||u===me.id)return;BLK.add(u);blkSave();let note='';if(!(typeof DEMO!=='undefined'&&DEMO)){try{const r=await sb.from('blocks').upsert({blocked:u},{onConflict:'blocker,blocked'});if(r.error)note=noTbl(r.error)?' (على جهازك بس: الحظر من السيرفر لسه ما اتفعّلش)':' (تعذّر الحفظ على السيرفر)'}catch(e){note=' (تعذّر الحفظ على السيرفر)'}}toast('تم حظر '+nm(u)+note);draw()}
-async function unblockUser(u){BLK.delete(u);blkSave();if(!(typeof DEMO!=='undefined'&&DEMO)){try{await sb.from('blocks').delete().eq('blocked',u)}catch(e){}}toast('اتلغى حظر '+nm(u));draw();if(!$('#lg').hidden&&LGK==='blocked')openLegal('blocked')}
+async function unblockUser(u){if(!(typeof DEMO!=='undefined'&&DEMO)){try{const r=await sb.from('blocks').delete().eq('blocked',u);if(r&&r.error){toast('تعذّر إلغاء الحظر على السيرفر، جرّب تاني');return}}catch(e){toast('تعذّر إلغاء الحظر على السيرفر، جرّب تاني');return}}BLK.delete(u);blkSave();toast('اتلغى حظر '+nm(u));draw();if(!$('#lg').hidden&&LGK==='blocked')openLegal('blocked')}
 const RSN={post:['spam|إزعاج أو إعلانات','abuse|إساءة أو تنمّر','hate|كراهية أو تحريض','nsfw|محتوى غير لائق','fake|حساب أو معلومات مزيفة','other|سبب آخر'],user:['spam|إزعاج أو إعلانات','abuse|إساءة أو تنمّر','fake|حساب مزيف أو انتحال','nsfw|محتوى غير لائق','other|سبب آخر']};
 function reportDlg(kind,tid,tuser){if(!tuser||tuser===me.id)return;const o=document.createElement('div');o.className='rpov';const rs=RSN[kind==='user'?'user':'post'];o.innerHTML='<div class="rpbx"><b>إبلاغ عن '+(kind==='user'?'حساب':'منشور')+'</b><small>اختار السبب. بلاغك سري ومش هيوصل للشخص.</small>'+rs.map((r,i)=>'<label><input type="radio" name="rpr" value="'+r.split('|')[0]+'"'+(i===0?' checked':'')+'> '+r.split('|')[1]+'</label>').join('')+'<textarea id="rpd" maxlength="500" placeholder="تفاصيل إضافية (اختياري)"></textarea><div class="rpbt"><button class="btn primary" id="rpgo">إرسال البلاغ</button><button class="btn g" id="rpno">إلغاء</button></div></div>';document.body.appendChild(o);const cl=()=>o.remove();o.onclick=e=>{if(e.target===o)cl()};$('#rpno').onclick=cl;$('#rpgo').onclick=async()=>{const rsn=(o.querySelector('input[name=rpr]:checked')||{}).value||'other',det=($('#rpd').value||'').slice(0,500);$('#rpgo').disabled=true;if(typeof DEMO!=='undefined'&&DEMO){cl();toast('وصلنا بلاغك وهنراجعه (تجريبي)');return}try{const r=await sb.from('reports').insert({kind:kind==='user'?'user':'post',target_id:String(tid).slice(0,120),target_user:tuser,reason:rsn,details:det});cl();if(!r.error)toast('وصلنا بلاغك وهنراجعه. شكرًا');else if(r.error.code==='23505')toast('إنت بلّغت عن ده قبل كده');else if(noTbl(r.error))toast('الإبلاغ لسه محتاج تفعيل من قاعدة البيانات (ملف 05)');else toast('تعذّر إرسال البلاغ')}catch(e){cl();toast('تعذّر إرسال البلاغ')}}}
 
@@ -6530,11 +6530,11 @@ async function rlFollow(btn){
  try{
   if(kind==='pg'){
    const k=tid+'_'+kk(me.id);
-   if(D.pgm[k]){await delDoc('pgm',k);delete D.pgm[k];toast('اتلغت متابعة الصفحة')}
+   if(D.pgm[k]){const rf=await delDoc('pgm',k);if(rf&&rf.error){toast('تعذّر إلغاء المتابعة');return}delete D.pgm[k];toast('اتلغت متابعة الصفحة')}
    else{const g=rlGate('fw');if(!g.ok){toast('استنى لحظة قبل ما تتابع حد تاني');return}const d={pg:tid,uid:me.id,role:'follower',st:'ok',ts:Date.now()};const r=await putDoc('pgm',k,d);if(r&&r.error){toast('تعذّر الحفظ');return}D.pgm[k]=d;toast('بقيت بتتابع الصفحة');snd2('like')}
   }else{
    const k=kk(me.id)+'_'+kk(tid);
-   if(S.fw[k]){await delDoc('fw',k);delete S.fw[k];toast('اتلغت المتابعة')}
+   if(S.fw[k]){const rf2=await delDoc('fw',k);if(rf2&&rf2.error){toast('تعذّر إلغاء المتابعة');return}delete S.fw[k];toast('اتلغت المتابعة')}
    else{
     const g=rlGate('fw');if(!g.ok){toast('استنى لحظة قبل ما تتابع حد تاني');return}
     const v={a:me.id,b:tid,ts:Date.now()};
