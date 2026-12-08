@@ -1,0 +1,111 @@
+name: DB backup + restore test
+
+# نسخة يومية من قاعدة Xocial مع اختبار استعادة حقيقي داخل نفس التشغيل.
+# السر الوحيد المطلوب: DATABASE_URL (Session pooler URI من Supabase مع باسورد قاعدة البيانات)
+# لا يُكتب أي سر في هذا الملف ولا في أي مخرَج.
+
+on:
+  schedule:
+    - cron: '0 1 * * *'   # 01:00 UTC = 03:00 القاهرة
+  workflow_dispatch: {}
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      pg:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: restore_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-16
+          pg_dump --version
+
+      - name: Dump the database
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL:-}" ]; then
+            echo "::error::DATABASE_URL secret is missing"
+            exit 1
+          fi
+          ts="$(date -u +%Y%m%d-%H%M)"
+          file="xocial-${ts}.dump"
+          pg_dump "$DATABASE_URL" --no-owner --no-privileges --format=custom --file "$file"
+          echo "DUMP_FILE=$file" >> "$GITHUB_ENV"
+          size="$(wc -c < "$file")"
+          echo "dump_bytes=$size"
+          echo "### النسخة: \`$file\` — ${size} بايت" >> "$GITHUB_STEP_SUMMARY"
+          test "$size" -gt 10000
+
+      - name: Verify the archive lists
+        run: |
+          set -euo pipefail
+          entries="$(pg_restore --list "$DUMP_FILE" | grep -c '^;' || true)"
+          echo "archive_entries=$entries"
+          echo "- عناصر الأرشيف: **$entries**" >> "$GITHUB_STEP_SUMMARY"
+          test "$entries" -gt 20
+
+      - name: Restore into the throwaway database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -uo pipefail
+          # أخطاء الامتدادات متوقعة ومتجاهلة؛ الحكم من أعداد الصفوف بعدها
+          pg_restore --no-owner --no-privileges \
+            --dbname "postgresql://postgres:postgres@localhost:5432/restore_test" \
+            "$DUMP_FILE" || echo "pg_restore reported warnings (extensions/permissions) — continuing"
+
+      - name: Compare row counts
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          counts="$(psql -h localhost -U postgres -d restore_test -At -F'=' -c "
+            select 'profiles', count(*) from public.profiles
+            union all select 'docs', count(*) from public.docs
+            union all select 'place_subs', count(*) from public.place_subs
+            union all select 'pl_codes', count(*) from public.pl_codes
+            union all select 'push_subscriptions', count(*) from public.push_subscriptions")"
+          echo "$counts"
+          echo "### أعداد الجداول بعد الاستعادة" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "$counts" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          profiles="$(echo "$counts" | awk -F= '$1=="profiles"{print $2}')"
+          docs="$(echo "$counts" | awk -F= '$1=="docs"{print $2}')"
+          # أي جدول أساسي رجع صفر = النسخة غير صالحة للاستعادة
+          if [ "${profiles:-0}" -lt 1 ] || [ "${docs:-0}" -lt 1 ]; then
+            echo "::error::restore produced empty core tables — backup is not usable"
+            exit 1
+          fi
+
+      - name: Upload the dump
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: '*.dump'
+          retention-days: 30
+          if-no-files-found: error
