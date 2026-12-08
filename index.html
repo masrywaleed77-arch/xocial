@@ -5443,12 +5443,20 @@ function tagLabel(tg,c){
       var pid=String(p.id);
       var done=false; function fin(list,live){ if(done)return; done=true; cb(list,live); }
       setTimeout(function(){ fin(local,false) },7000);
-      sb.from('docs').select('id,data').eq('col','prt').limit(1000).then(function(r){
+      /* تقييمات المكان ده بس من السيرفر — قبل كده كان بينزّل ١٠٠٠ تقييم ويفلتر في المتصفح */
+      sb.from('docs').select('id,data').eq('col','prt').eq('data->>pid',pid).limit(200).then(function(r){
         if(r&&!r.error&&r.data){
           var out=r.data.map(function(x){var d=x.data||{};return {r:+d.v||0,t:d.x||'',uid:d.uid||'',id:x.id,pid:String(d.pid||'')}})
                         .filter(function(x){return x.pid===pid&&x.r>=1&&x.r<=5});
-          fin(out,true);
-        }else fin(local,false);
+          return fin(out,true);
+        }
+        return sb.from('docs').select('id,data').eq('col','prt').limit(1000).then(function(r2){
+          if(r2&&!r2.error&&r2.data){
+            var o2=r2.data.map(function(x){var d=x.data||{};return {r:+d.v||0,t:d.x||'',uid:d.uid||'',id:x.id,pid:String(d.pid||'')}})
+                          .filter(function(x){return x.pid===pid&&x.r>=1&&x.r<=5});
+            fin(o2,true);
+          }else fin(local,false);
+        }).catch(function(){fin(local,false)});
       }).catch(function(){fin(local,false)});
     }catch(e){cb(local,false)}
   }
@@ -9250,7 +9258,7 @@ window.ordLoadPages=async function(force){try{
  var r=await sb.from('docs').select('id,data').eq('col','pg').limit(500);var rows=(r&&r.data)||[];var m=[];window.__ordPg=window.__ordPg||{};rows.forEach(function(x){var d=x.data||{};window.__ordPg[x.id]=d;if(me&&String(d.uid)===String(me.id))m.push(x.id)});window.__ordMine=m;window.__ordPgAt=Date.now()}catch(e){}};
 window.ordBlockHtml=function(pid,role,page){
  try{window.__ordPg=window.__ordPg||{};var p=page||window.__ordPg[pid];if(!p)return '';window.__ordPg[pid]=p;
- var pr=(p.prods||[]).filter(function(x){return x&&x.n});if(!pr.length)return '';
+ var pr=(p.prods||[]).filter(function(x){return x&&x.n&&!x.hidden&&!x.out});if(!pr.length)return '';
  var own=(role==='owner'||role==='admin')||mine().indexOf(pid)>=0;
  var h='<div class="pgi-prods" id="ordProds"><b>المنتجات والأسعار</b>';
  pr.forEach(function(x,i){var q=nmp(x.p);
@@ -9259,7 +9267,9 @@ window.ordBlockHtml=function(pid,role,page){
 window.ordOpen=async function(pid,idx){
  var p=(window.__ordPg||{})[pid];
  if(!p){try{var r=await sb.from('docs').select('id,data').eq('col','pg').eq('id',pid).limit(1);if(r&&r.data&&r.data[0]){p=r.data[0].data;window.__ordPg=window.__ordPg||{};window.__ordPg[pid]=p}}catch(e){}}
- if(!p)return;var it=(p.prods||[])[idx];if(!it)return;var q=nmp(it.p);
+ if(!p){try{toast('مش قادر أفتح الطلب دلوقتي، جرب تاني')}catch(e){}return}
+ var it=(p.prods||[])[idx];if(!it){try{toast('المنتج ده مش متاح دلوقتي')}catch(e){}return}
+ var q=nmp(it.p);
  var h='<div style="padding:4px 2px"><b style="display:block;font-size:17px;margin-bottom:4px">اطلب من '+E(p.name||'المحل')+'</b><div style="color:var(--tx2);font-size:13.5px;margin-bottom:10px">'+E(it.n)+(q!=null?' · '+E(it.p)+' ج.م':'')+'</div>'+
  '<label style="display:block;font-size:12.5px;margin:8px 0 4px">الاسم</label><input id="ordNm" class="srq" style="width:100%" value="'+E((me&&me.name)||'')+'">'+
  '<label style="display:block;font-size:12.5px;margin:8px 0 4px">التليفون</label><input id="ordPh" class="srq" style="width:100%" inputmode="tel" placeholder="01xxxxxxxxx">'+
@@ -9273,6 +9283,7 @@ window.ordOpen=async function(pid,idx){
   if(n1.length<2){er.textContent='اكتب اسمك';return}
   if(!/^01[0-9]{9}$/.test(ph)){er.textContent='رقم التليفون لازم يبدأ بـ 01 ويكون 11 رقم';return}
   if(!(qq>0&&qq<100)){er.textContent='الكمية غلط';return}
+  if(typeof me==='undefined'||!me||!me.id){er.textContent='سجّل دخولك الأول عشان تقدر تبعت الطلب';return}
   var tot=(q!=null)?(q*qq):null;g.disabled=true;g.textContent='بنرسل…';
   var id='o'+Date.now()+Math.random().toString(36).slice(2,7);
   var d={pg:pid,uid:me.id,st:'new',nm:n1,ph:ph,qty:qq,item:{n:it.n,p:it.p||''},total:tot,ts:Date.now()};
