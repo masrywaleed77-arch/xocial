@@ -2721,13 +2721,17 @@ else{try{
  if(!f.error)flw=f.count;
  const ids=(idr.data||[]).map(x=>x.id);
  if(ids.length){
-  const _rc=await Promise.all([
-   sb.from('docs').select('id',{count:'exact',head:true}).eq('col','rx').in('data->>pid',ids).neq('data->>uid',me.id),
-   sb.from('docs').select('id',{count:'exact',head:true}).eq('col','cm').in('data->>pid',ids).neq('data->>uid',me.id)
-  ]);
-  const r=_rc[0],c=_rc[1];
-  if(!r.error)nrx=r.count;
-  if(!c.error)ncm=c.count;
+  /* تقسيم لمجموعات: قائمة ٥٠٠ معرّف في URL واحد بتعدي حدود الطول */
+  nrx=0;ncm=0;
+  for(let i0=0;i0<ids.length;i0+=60){
+   const ch=ids.slice(i0,i0+60);
+   const _rc=await Promise.all([
+    sb.from('docs').select('id',{count:'exact',head:true}).eq('col','rx').in('data->>pid',ch).neq('data->>uid',me.id),
+    sb.from('docs').select('id',{count:'exact',head:true}).eq('col','cm').in('data->>pid',ch).neq('data->>uid',me.id)
+   ]);
+   if(_rc[0]&&!_rc[0].error)nrx+=Number(_rc[0].count||0);
+   if(_rc[1]&&!_rc[1].error)ncm+=Number(_rc[1].count||0);
+  }
  }else{nrx=0;ncm=0}
  src='الأرقام مباشرة من السيرفر.'}catch(e){src='تعذر جلب أرقام السيرفر.'}}
 const sc={};myIds.forEach(id=>{sc[id]=0});
