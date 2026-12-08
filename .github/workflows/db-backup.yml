@@ -66,10 +66,16 @@ jobs:
       - name: Verify the archive lists
         run: |
           set -euo pipefail
-          entries="$(pg_restore --list "$DUMP_FILE" | grep -c '^;' || true)"
+          entries="$(pg_restore --list "$DUMP_FILE" | grep -cv '^;' || true)"
           echo "archive_entries=$entries"
           echo "- عناصر الأرشيف: **$entries**" >> "$GITHUB_STEP_SUMMARY"
-          test "$entries" -gt 20
+          test "$entries" -gt 10
+          for t in profiles docs place_subs pl_codes push_subscriptions; do
+            if ! pg_restore --list "$DUMP_FILE" | grep -q "TABLE public $t"; then
+              echo "::error::table $t is missing from the dump"
+              exit 1
+            fi
+          done
 
       - name: Restore into the throwaway database
         env:
