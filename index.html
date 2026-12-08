@@ -5576,8 +5576,9 @@ function tagLabel(tg,c){
       (async function(){
         try{
           if(photos.length){
-            var ups=[];for(var i=0;i<photos.length;i++){var u=await upPhoto(photos[i]);if(u)ups.push(u)}
+            var ups=[],_pf=0;for(var i=0;i<photos.length;i++){var u=await upPhoto(photos[i]);if(u)ups.push(u);else _pf++}
             row.photos=ups;hasPh=ups.length>0;
+            if(_pf&&typeof toast==='function')toast(_pf+' صورة فشلت ترفع، الطلب هيتبعت من غيرها');
           }
         }catch(e){}
         cli.from('place_subs').insert(row).then(function(r){finish(!(r&&r.error))}).catch(function(){finish(false)});
@@ -7986,12 +7987,13 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
       if(!vals.name||vals.name.length<3){ if(typeof toast==='function') toast('اكتب اسم المكان'); return; }
       var sb2=el('mpSave');if(sb2){sb2.disabled=true;sb2.textContent='بيتحفظ…'}
       try{
-        var keep=[],fresh=[];
+        var keep=[],fresh=[],_pf2=0;
         eph.forEach(function(u){ if(/^data:/.test(u))fresh.push(u); else keep.push(u) });
         if(fresh.length){
-          for(var fi=0;fi<fresh.length;fi++){ var nu=await upPhoto(fresh[fi]); if(nu)keep.push(nu); }
+          for(var fi=0;fi<fresh.length;fi++){ var nu=await upPhoto(fresh[fi]); if(nu)keep.push(nu); else _pf2++; }
         }
         vals.photos=keep;
+        if(_pf2&&typeof toast==='function')toast(_pf2+' صورة فشلت ترفع، هيتحفظ من غيرها');
       }catch(e){}
       if(isDemo()){ for(var k in vals) p[k]=vals[k]; p.st='pending'; box.innerHTML=''; paintMine(); if(typeof toast==='function') toast('اتحفظ، ورجع للمراجعة'); return; }
       try{
