@@ -2980,12 +2980,21 @@ let PC=null,LS=null,CALL=null,RING=null,CTO=null,CTM=null,CT0=0,PEND=[],ICEQ=[],
 const known=u=>Object.values(S.fw).some(f=>(f.a===u||f.b===u)&&f.st!=='pending')||Object.values(S.ms).some(m=>m.from===me.id&&m.to===u);
 const canRing=u=>known(u)||Object.values(S.ms).some(m=>m.from===u&&m.to===me.id);
 const SGERR=e=>{const m=((e&&e.message)||'')+((e&&e.code)||'');toast(/row-level|42501|policy/i.test(m)?'المكالمات محتاجة تحديث قاعدة البيانات (ملف 04-calls.sql) ولسه ما اتنفذش':'تعذّر إرسال إشارة المكالمة: '+((e&&e.message)||''))};
-async function sig(to,p){try{SNT++;const r=await sb.from('docs').insert({col:'sg',id:rid(),ts:Date.now(),data:{cid:CALL&&CALL.cid,...p,from:me.id,to}});if(r&&r.error){SGERR(r.error);if(CALL&&p.t==='offer')endCall(false)}else if(CALL&&p.t==='offer')CALL.sent=1}catch(e){SGERR(e)}}
+async function sig(to,p){try{SNT++;const r=await sb.from('docs').insert({col:'sg',id:rid(),uid:me.id,ts:Date.now(),data:{cid:CALL&&CALL.cid,...p,from:me.id,to}});if(r&&r.error){SGERR(r.error);if(CALL&&p.t==='offer')endCall(false)}else if(CALL&&p.t==='offer')CALL.sent=1}catch(e){SGERR(e)}}
 function ice(c){CAND[c.type||'?']=(CAND[c.type||'?']||0)+1;ICEQ.push(c.toJSON?c.toJSON():c);clearTimeout(ICET);ICET=setTimeout(()=>{const cs=ICEQ.splice(0,30);if(cs.length&&CALL)sig(CALL.peer,{t:'ice',cs})},250)}
 const SEEN=new Set();let SNT=0,RCV=0;
 function handleSg(r,live){const d=r&&r.data;if(!d||d.to!==me.id||d.from===me.id||SEEN.has(r.id))return;if(!live&&Date.now()-(r.ts||0)>60000)return;SEEN.add(r.id);if(SEEN.size>400)SEEN.clear();if(CALL&&d.from===CALL.peer)RCV++;onSig(d);sb.from('docs').delete().eq('col','sg').eq('id',r.id).then(()=>{},()=>{})}
 async function pollSg(){if(!CALL||CALL.live)return;try{const x=await sb.from('docs').select('id,ts,data').eq('col','sg').order('ts',{ascending:false}).limit(30);(x.data||[]).reverse().forEach(r=>{const d=r.data;if(CALL&&d&&d.from===CALL.peer&&d.t!=='offer')handleSg(r,true)})}catch(e){}}
-async function recentSg(){try{const x=await sb.from('docs').select('id,ts,data').eq('col','sg').gt('ts',Date.now()-30000).order('ts',{ascending:true}).limit(60);(x.data||[]).forEach(r=>handleSg(r,false));sb.from('docs').delete().eq('col','sg').eq('uid',me.id).lt('ts',Date.now()-120000).then(()=>{},()=>{})}catch(e){}}
+async function sgCleanup(){
+ try{
+  const cut=Date.now()-120000;
+  const a=await sb.from('docs').delete().eq('col','sg').eq('data->>from',me.id).lt('ts',cut);
+  const b=await sb.from('docs').delete().eq('col','sg').eq('data->>to',me.id).lt('ts',cut);
+  const er=(a&&a.error)||(b&&b.error);
+  if(er)console.warn('sg cleanup failed',er);
+ }catch(e){try{console.warn('sg cleanup failed',e)}catch(_){}}
+}
+async function recentSg(){try{const x=await sb.from('docs').select('id,ts,data').eq('col','sg').gt('ts',Date.now()-30000).order('ts',{ascending:true}).limit(60);(x.data||[]).forEach(r=>handleSg(r,false));try{sgCleanup()}catch(e){}}catch(e){}}
 function cui(s){$('#call').hidden=s==='off';$('#call').classList.toggle('in',s==='in');const v=!!CALL&&CALL.kind==='v';$('#cDec').hidden=$('#cAcc').hidden=s!=='in';$('#cMute').hidden=s==='in'||s==='off';$('#cCam').hidden=$('#cFlip').hidden=s==='in'||s==='off'||!v;$('#cEnd').hidden=s==='in';$('#cRem').style.display=v?'block':'none';$('#cLoc').style.display=v&&s==='live'?'block':'none';if(CALL){$('#cAv').innerHTML=av(CALL.peer);$('#cNm').textContent=nm(CALL.peer)}}
 function cst(t){$('#cSt').textContent=t}
 const callWhy=()=>'تعذّر الاتصال'+(TURN.length?'':' (مفيش خدمة TURN، وده السبب الأغلب على بيانات الموبايل)')+' ['+Object.entries(CAND).map(([k,v])=>k+':'+v).join(' ')+']',hintFn=()=>{if(CALL&&!CALL.live)cst('لسه بيتوصّل... لو طوّل يبقى الشبكة محتاجة خدمة TURN')};
@@ -3044,7 +3053,7 @@ async function acceptCall(){
 function endCall(notify,msg){
  if(!CALL)return;const c=CALL,secs=c.live?Math.floor((Date.now()-CT0)/1000):0;CALL=null;if(notify)sig(c.peer,{t:'end'});
  ringStop();clearTimeout(CTO);clearTimeout(HINT);clearInterval(CTM);try{LS&&LS.getTracks().forEach(t=>t.stop())}catch(e){}try{PC&&PC.close()}catch(e){}
- PC=null;LS=null;PEND=[];$('#cRem').srcObject=null;$('#cLoc').srcObject=null;cui('off');if(msg)toast(msg);
+ PC=null;LS=null;PEND=[];$('#cRem').srcObject=null;$('#cLoc').srcObject=null;cui('off');if(msg)toast(msg);try{sgCleanup()}catch(e){}
  if(c.role==='out'&&c.sent){const ty=c.kind==='v'?'فيديو':'صوتية';put('ms',rid(),{from:me.id,to:c.peer,x:secs?`${c.kind==='v'?'🎥':'📞'} مكالمة ${ty} • ${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`:`📵 مكالمة ${ty} فائتة`,ts:Date.now()})}}
 async function flipCam(){if(!LS||!PC||!CALL||CALL.kind!=='v')return;try{FACE=FACE==='user'?'environment':'user';const ns=await navigator.mediaDevices.getUserMedia({video:VIDEO_C(FACE)}),nt=ns.getVideoTracks()[0],s=PC.getSenders().find(x=>x.track&&x.track.kind==='video');if(s){await s.replaceTrack(nt);tune(s)}LS.getVideoTracks().forEach(t=>{t.stop();LS.removeTrack(t)});LS.addTrack(nt);$('#cLoc').srcObject=LS}catch(e){FACE=FACE==='user'?'environment':'user';toast('تعذّر قلب الكاميرا')}}
 let REC=null,RCH=[],RT0=0,RTM=null,RURL=null,RBLOB=null,RMT='',RDUR=0;
