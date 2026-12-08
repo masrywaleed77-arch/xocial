@@ -8801,16 +8801,22 @@ window.xMgPaint=xMgPaint;window.xUp1=xUp1;window.xMgGrid=xMgGrid;
   if(window.__xplCount)return;window.__xplCount=1;
   var FALLBACK=64208;
   function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+  var _ct=0,_cv=0;
   function count(){
+    var now=Date.now();if(_ct&&(now-_ct)<3000)return _cv;
+    var out=FALLBACK;
     try{
-      var E=window.XDIR_EG;if(!E)return FALLBACK;
-      var seen={},n=0,k,a,i,id;
-      for(k in E){
-        a=E[k];if(!a||!a.length||!a.push)continue;
-        for(i=0;i<a.length;i++){id=a[i]&&a[i].id;if(id&&!seen[id]){seen[id]=1;n++}}
+      var E=window.XDIR_EG;
+      if(E){
+        var seen={},n=0,k,a,i,id;
+        for(k in E){
+          a=E[k];if(!a||!a.length||!a.push)continue;
+          for(i=0;i<a.length;i++){id=a[i]&&a[i].id;if(id&&!seen[id]){seen[id]=1;n++}}
+        }
+        if(n>FALLBACK)out=n;
       }
-      return n>FALLBACK?n:FALLBACK;
-    }catch(e){return FALLBACK}
+    }catch(e){out=FALLBACK}
+    _cv=out;_ct=now;return out;
   }
   function fixDir(){
     var el=document.getElementById('dirCount');if(!el)return;
