@@ -6145,10 +6145,15 @@ function pgProdsEditor(p){
  return '<div id="pfProds">'+pr.map(function(x){return pgProdRow(x.n,x.p)}).join('')+'</div>'+
   '<button type="button" class="pgx-btn2" id="pfAddProd">+ أضف منتج</button>';
 }
-function pgReadProds(){
+function pgReadProds(prev){
+ const old={};[].slice.call(prev||[]).forEach(function(x){if(x&&x.n)old[String(x.n).trim()]=x});
  return [].slice.call(document.querySelectorAll('#pfProds .pf-prow')).map(function(r){
   const a=r.querySelector('.ppn'),b=r.querySelector('.ppp');
-  return {n:(a&&a.value||'').trim(),p:(b&&b.value||'').trim()};
+  const n=(a&&a.value||'').trim(),p=(b&&b.value||'').trim();
+  const o=old[n]||{},out={};
+  for(const k in o)out[k]=o[k];
+  out.n=n;out.p=p;
+  return out;
  }).filter(function(x){return x.n});
 }
 function pgImgsEditor(p){
@@ -6195,7 +6200,7 @@ async function savePage(pid){
  d.name=name;d.desc=($('#pfDesc').value||'').trim();d.cat=$('#pfCat').value;
  const gv=function(id){const el=$('#'+id);return el?String(el.value||'').trim():''};
  d.addr=gv('pfAddr');d.ph=gv('pfPh');d.wa=gv('pfWa')||d.ph;d.hrs=gv('pfHrs');
- d.prods=pgReadProds();
+ d.prods=pgReadProds(pid?D.pages[pid].prods:null);
  d.imgs=(window.__pgImgs||[]).slice();
  const _fi=$('#pfImgIn');
  let _imgOk=0,_imgFail=0;
@@ -9267,17 +9272,17 @@ window.ordLoadPages=async function(force){try{
  var r=await sb.from('docs').select('id,data').eq('col','pg').limit(500);var rows=(r&&r.data)||[];var m=[];window.__ordPg=window.__ordPg||{};rows.forEach(function(x){var d=x.data||{};window.__ordPg[x.id]=d;if(me&&String(d.uid)===String(me.id))m.push(x.id)});window.__ordMine=m;window.__ordPgAt=Date.now()}catch(e){}};
 window.ordBlockHtml=function(pid,role,page){
  try{window.__ordPg=window.__ordPg||{};var p=page||window.__ordPg[pid];if(!p)return '';window.__ordPg[pid]=p;
- var pr=(p.prods||[]).filter(function(x){return x&&x.n&&!x.hidden&&!x.out});if(!pr.length)return '';
+ var pr=(p.prods||[]).map(function(x,i){return {x:x,i:i}}).filter(function(o){return o.x&&o.x.n&&!o.x.hidden&&!o.x.out});if(!pr.length)return '';
  var own=(role==='owner'||role==='admin')||mine().indexOf(pid)>=0;
  var h='<div class="pgi-prods" id="ordProds"><b>المنتجات والأسعار</b>';
- pr.forEach(function(x,i){var q=nmp(x.p);
+ pr.forEach(function(o){var x=o.x,i=o.i,q=nmp(x.p);
   h+='<div class="pgi-prod"><span>'+E(x.n)+'</span><span style="display:flex;align-items:center;gap:8px;flex:0 0 auto"><i style="font-style:normal;color:var(--tx2)">'+(q!=null?E(x.p)+' ج.م':'السعر عند السؤال')+'</i>'+(own?'':'<button class="pgx-btn" style="padding:5px 12px;font-size:12.5px" data-ordask="'+E(pid)+'|'+i+'">اطلب</button>')+'</span></div>'});
  return h+'</div>'}catch(e){return ''}};
 window.ordOpen=async function(pid,idx){
  var p=(window.__ordPg||{})[pid];
  if(!p){try{var r=await sb.from('docs').select('id,data').eq('col','pg').eq('id',pid).limit(1);if(r&&r.data&&r.data[0]){p=r.data[0].data;window.__ordPg=window.__ordPg||{};window.__ordPg[pid]=p}}catch(e){}}
  if(!p){try{toast('مش قادر أفتح الطلب دلوقتي، جرب تاني')}catch(e){}return}
- var it=(p.prods||[])[idx];if(!it){try{toast('المنتج ده مش متاح دلوقتي')}catch(e){}return}
+ var it=(p.prods||[])[idx];if(!it||it.hidden||it.out){try{toast('المنتج ده مش متاح دلوقتي')}catch(e){}return}
  var q=nmp(it.p);
  var h='<div style="padding:4px 2px"><b style="display:block;font-size:17px;margin-bottom:4px">اطلب من '+E(p.name||'المحل')+'</b><div style="color:var(--tx2);font-size:13.5px;margin-bottom:10px">'+E(it.n)+(q!=null?' · '+E(it.p)+' ج.م':'')+'</div>'+
  '<label style="display:block;font-size:12.5px;margin:8px 0 4px">الاسم</label><input id="ordNm" class="srq" style="width:100%" value="'+E((me&&me.name)||'')+'">'+
