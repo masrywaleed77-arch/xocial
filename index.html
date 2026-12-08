@@ -5978,7 +5978,8 @@ async function deletePost(pid,isGroup){
   const cms=isGroup?D.gcm:S.cm,rx=isGroup?D.grx:S.rx;
   for(const k of Object.keys(cms))if(cms[k].pid===pid){await delDoc(isGroup?'gcm':'cm',k)}
   for(const k of Object.keys(rx))if(rx[k].pid===pid){await delDoc(isGroup?'grx':'rx',k)}
-  await delDoc(isGroup?'gp':'posts',pid);
+  const _dr=await delDoc(isGroup?'gp':'posts',pid);
+  if(_dr&&_dr.error){toast('تعذّر الحذف، جرّب تاني');return}
  }
  const cms2=isGroup?D.gcm:S.cm,rx2=isGroup?D.grx:S.rx;
  for(const k of Object.keys(cms2))if(cms2[k].pid===pid)delete cms2[k];
@@ -6205,8 +6206,9 @@ async function savePage(pid){
   window.__pgImgs=d.imgs.slice();
  }
  if(!pid&&window.__pgPre&&window.__pgPre.pl)d.pl=String(window.__pgPre.pl);
- if(FAV){const r=await upMedia(FAV);if(r)d.av=r.id}
- if(FCV){const r=await upMedia(FCV);if(r)d.cv=r.id}
+ let _upWarn=0;
+ if(FAV){const r=await upMedia(FAV);if(r)d.av=r.id;else _upWarn++}
+ if(FCV){const r=await upMedia(FCV);if(r)d.cv=r.id;else _upWarn++}
  const id=pid||rid();
  let r;
  try{r=await putDoc('pg',id,d)}catch(e){toast('تعذّر الحفظ، جرّب تاني');return}
@@ -6215,6 +6217,7 @@ async function savePage(pid){
  D.pages[id]=d;
  if(!pid){try{const k=id+'_'+kk(me.id);const m={pg:id,uid:me.id,role:'follower',st:'ok',ts:Date.now()};await putDoc('pgm',k,m);D.pgm[k]=m}catch(e){}}
  closeOv();toast(pid?'اتحفظت التعديلات':'اتعملت الصفحة');
+ if(_upWarn)setTimeout(function(){toast('الصورة/الغلاف مش اترفعوا، جرّب ترفعهم تاني من التعديل')},1400);
  if(_imgFail)setTimeout(function(){toast(_imgOk+' صورة اترفعت، و'+_imgFail+' فشلت. جرّب ترفعهم تاني من تعديل الصفحة')},1400);
  cur.pg=id;go('page');renderPageDetail();
 }
@@ -6222,8 +6225,9 @@ async function saveGroup(gid){
  const name=($('#gfName').value||'').trim();if(!name){toast('اكتب اسم الجروب');return}
  const d=gid?{...D.groups[gid]}:{uid:me.id,ts:Date.now()};
  d.name=name;d.desc=($('#gfDesc').value||'').trim();d.priv=$('#gfPriv').value;d.area=(($('#gfArea')||{}).value||'').trim();
- if(FAV){const r=await upMedia(FAV);if(r)d.av=r.id}
- if(FCV){const r=await upMedia(FCV);if(r)d.cv=r.id}
+ let _upWarn=0;
+ if(FAV){const r=await upMedia(FAV);if(r)d.av=r.id;else _upWarn++}
+ if(FCV){const r=await upMedia(FCV);if(r)d.cv=r.id;else _upWarn++}
  const id=gid||rid();
  const r=await putDoc('gr',id,d);if(r.error){toast('تعذّر الحفظ: '+r.error.message);return}
  D.groups[id]=d;
