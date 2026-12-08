@@ -2387,6 +2387,18 @@ function cropAvatar(file){return new Promise((res,rej)=>{const im=new Image(),ur
  if(d.length>39900){q=.6;d=mk(384).toDataURL('image/jpeg',q);while(d.length>38000&&q>.35){q-=.06;d=mk(384).toDataURL('image/jpeg',q)}}
  URL.revokeObjectURL(url);
  d.length<=39900?res(d):rej(new Error('الصورة كبيرة بعد الضغط، جرّب صورة أبسط'))};im.onerror=()=>rej(new Error('تعذّر قراءة الصورة'));im.src=url})}
+async function purgeExpired(){
+ try{
+  if(typeof sb==='undefined'||!sb||typeof me==='undefined'||!me||!me.id)return;
+  const now=String(Date.now());
+  for(const col of ['st','posts']){
+   try{
+    const r=await sb.from('docs').delete().eq('col',col).eq('data->>uid',me.id).not('data->>exp','is',null).lt('data->>exp',now).select('id');
+    if(r&&r.error)console.warn('purge expired failed',col,r.error);
+   }catch(e){try{console.warn('purge expired failed',col,e)}catch(_){}}
+  }
+ }catch(e){}
+}
 function visNow(){try{return (me&&me.private)?'followers':'public'}catch(e){return 'public'}}
 function myKindPost(kind){try{var PS=S.posts||{},best=null;Object.keys(PS).forEach(function(k){var p=PS[k];if(p&&p.uid===me.id&&p.kind===kind&&!p.rp&&(!best||p.ts>PS[best].ts))best=k});return best}catch(e){return null}}
 function cropAvatarHQ(file){return new Promise(function(res,rej){var im=new Image(),url=URL.createObjectURL(file);im.onload=function(){var Z=1024,c=document.createElement('canvas');c.width=c.height=Z;var g=c.getContext('2d'),m=Math.min(im.width,im.height);g.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,Z,Z);URL.revokeObjectURL(url);c.toBlob(function(b){if(!b)return rej(new Error('تعذّر معالجة الصورة'));res({blob:b,data:c.toDataURL('image/jpeg',.86)})},'image/jpeg',.88)};im.onerror=function(){rej(new Error('تعذّر قراءة الصورة'))};im.src=url})}
@@ -3843,7 +3855,7 @@ async function vCompress(f){
 
  as={upload:async b=>{b=await vCompress(b);b=await vCompress(b);const ext=((b.type||'').split('/')[1]||'bin').replace(/[^a-z0-9]/gi,'').slice(0,5)||'bin',path=me.id+'/'+rid()+'.'+ext,x=await sb.storage.from('media').upload(path,b,{contentType:b.type});if(x.error)throw x.error;return{id:path}}};
  $('#logout').onclick=async()=>{try{if(window.XPush&&XPush.detach)await XPush.detach()}catch(e){}await sb.auth.signOut();location.reload()};
- ['posts','rx','cm','ms','st','fw'].forEach(sub);setTimeout(()=>{['qa','sv','saves'].forEach(sub)},1500);loadPeople();loadMyProfile();loadBlocks();initCalls();paint(1);try{if(window.XPush)XPush.onLogin()}catch(e){}setInterval(draw,30000);openPermalink();try{setTimeout(xWelcome,900)}catch(e){}
+ ['posts','rx','cm','ms','st','fw'].forEach(sub);setTimeout(()=>{['qa','sv','saves'].forEach(sub)},1500);loadPeople();loadMyProfile();loadBlocks();initCalls();paint(1);try{if(window.XPush)XPush.onLogin()}catch(e){}setInterval(draw,30000);try{setTimeout(purgeExpired,7000)}catch(e){}openPermalink();try{setTimeout(xWelcome,900)}catch(e){}
 async function xWelcome(){try{if(!me||!me.id)return;var KEY='xpw1_'+me.id;try{if(localStorage.getItem(KEY))return;localStorage.setItem(KEY,'1')}catch(e){}if(window.__xpl)return;var box=document.getElementById('xw');if(!box){box=document.createElement('div');box.id='xw';box.innerHTML='<div class="xwc" role="dialog" aria-modal="true" aria-labelledby="xwT">'+'<button id="xwX" aria-label="إغلاق">✕</button>'+'<div class="xwi"><svg class="si s20" style="width:24px;height:24px"><use href="#i-users"/></svg></div>'+'<h2 id="xwT">أهلًا '+esc(me.name||'')+'</h2>'+'<p class="xwp">اكسوشيال: مجتمع عربي بسيط <b>+ دليل أماكن</b>. تنشر، تتابع ناس، وتلاقي مكانك المفضل.</p>'+'<div class="xws" id="xws">تابع ناس وتبدأ الرئيسية تبقى مليانة منشورات:</div>'+'<div id="xwl"></div>'+'<button class="btn primary" id="xwGo">يلا نبدأ</button>'+'<p class="xwn">مش هتظهر تاني</p>'+'</div>';document.body.appendChild(box);box.addEventListener('click',function(e){if(e.target===box||e.target.id==='xwX'||e.target.id==='xwGo'){xwDone();return}if(e.target.closest&&e.target.closest('.fb'))setTimeout(xwList,450);});}box.hidden=false;xwList();}catch(e){}}function arNx(n){try{return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[+d]})}catch(e){return String(n)}}
 function xwDone(){try{localStorage.setItem('xpw1_'+me.id,'1')}catch(e){}var b=document.getElementById('xw');if(b)b.hidden=true}async function xwList(){var l=document.getElementById('xwl');if(!l)return;var sub=document.getElementById('xws');var list=window.__xwl;if(!list){list=[];try{var r=await profs(function(q){return q.neq('id',me.id).limit(80)});list=(r&&r.data)||[]}catch(e){}try{var cnt={};Object.keys(S.posts||{}).forEach(function(k){var p=S.posts[k];if(p&&p.uid)cnt[p.uid]=(cnt[p.uid]||0)+1});list.sort(function(a,b){return (cnt[b.id]||0)-(cnt[a.id]||0)})}catch(e){}try{list=list.filter(function(p){return p&&p.id&&!BLK.has(p.id)})}catch(e){}list=list.slice(0,5);window.__xwl=list;}if(!list.length){l.innerHTML='<div class="xwe">لسه مفيش حسابات مقترحة — انشر أول حاجة من «الرئيسية».</div>';if(sub)sub.textContent='';return}if(sub)sub.textContent='تابع '+arNx(list.length)+' حسابات وتبدأ الرئيسية تبقى مليانة منشورات:';l.innerHTML=list.map(function(p){var col=p.color||'#2d88ff';var ini=esc(String(p.name||'?').trim().charAt(0)||'?');return '<div class="row xwr"><div class="av" style="background:'+col+'">'+ini+'</div><div><b>'+esc(p.name||'مستخدم')+'</b></div>'+fbBtn(p.id)+'</div>';}).join('');}
 })();
