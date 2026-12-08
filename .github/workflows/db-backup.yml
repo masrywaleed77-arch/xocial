@@ -72,10 +72,10 @@ jobs:
           echo "- عناصر الأرشيف: **$entries**" >> "$GITHUB_STEP_SUMMARY"
           test "$entries" -gt 10
           for t in profiles docs place_subs pl_codes push_subscriptions; do
-            if ! printf '%s\n' "$toc" | grep -q "TABLE public $t"; then
-              echo "::error::table $t is missing from the dump"
-              exit 1
-            fi
+            case "$toc" in
+              *"TABLE public $t"*) ;;
+              *) echo "::error::table $t is missing from the dump"; exit 1 ;;
+            esac
           done
 
       - name: Restore into the throwaway database
