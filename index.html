@@ -9241,7 +9241,9 @@ function dg(v){return String(v||'').replace(/[^0-9]/g,'')}
 function wap(v){var d=dg(v);if(!d)return '';if(d.slice(0,2)==='00')d=d.slice(2);if(d.charAt(0)==='0')d='20'+d.slice(1);else if(d.length===10)d='20'+d;return d}
 function nmp(v){var n=parseFloat(String(v==null?'':v).replace(/[^0-9.]/g,''));return isFinite(n)?n:null}
 function mine(){return (window.__ordMine||[]).slice()}
-window.ordLoadPages=async function(){try{var r=await sb.from('docs').select('id,data').eq('col','pg').limit(500);var rows=(r&&r.data)||[];var m=[];window.__ordPg=window.__ordPg||{};rows.forEach(function(x){var d=x.data||{};window.__ordPg[x.id]=d;if(me&&String(d.uid)===String(me.id))m.push(x.id)});window.__ordMine=m}catch(e){}};
+window.ordLoadPages=async function(force){try{
+ if(!force&&window.__ordPgAt&&(Date.now()-window.__ordPgAt)<600000&&window.__ordMine)return;
+ var r=await sb.from('docs').select('id,data').eq('col','pg').limit(500);var rows=(r&&r.data)||[];var m=[];window.__ordPg=window.__ordPg||{};rows.forEach(function(x){var d=x.data||{};window.__ordPg[x.id]=d;if(me&&String(d.uid)===String(me.id))m.push(x.id)});window.__ordMine=m;window.__ordPgAt=Date.now()}catch(e){}};
 window.ordBlockHtml=function(pid,role,page){
  try{window.__ordPg=window.__ordPg||{};var p=page||window.__ordPg[pid];if(!p)return '';window.__ordPg[pid]=p;
  var pr=(p.prods||[]).filter(function(x){return x&&x.n});if(!pr.length)return '';
@@ -9279,10 +9281,29 @@ window.ordOpen=async function(pid,idx){
  };
 };
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest?e.target.closest('[data-ordask]'):null;if(!b)return;e.preventDefault();var v=String(b.getAttribute('data-ordask')||'').split('|');window.ordOpen(v[0],parseInt(v[1],10)||0)},true);
-window.ordBadge=async function(){try{var nav=document.getElementById('ordNav');if(!nav)return;await window.ordLoadPages();var m=mine();nav.hidden=!(m.length>0);if(nav.hidden)return;var r=await sb.from('docs').select('id,data').eq('col','ord').limit(200);var rows=(r&&r.data)||[];var c=rows.filter(function(x){var d=x.data||{};return d.st==='new'&&m.indexOf(d.pg)>=0}).length;var bd=document.getElementById('ordBadge');if(bd){bd.hidden=!(c>0);var i=bd.querySelector('i');if(i)i.textContent=String(c)}}catch(e){}};
+window.ordBadge=async function(){
+ try{
+  var nav=document.getElementById('ordNav');if(!nav||typeof me==='undefined'||!me)return;
+  if(document.hidden)return; /* مفيش داعي نسأل والتطبيق في الخلفية */
+  /* صفحاتي بس — مش ٥٠٠ صفحة كل مرة */
+  var pr=await sb.from('docs').select('id').eq('col','pg').eq('data->>uid',me.id).limit(50);
+  if(pr&&!pr.error){window.__ordMine=((pr.data)||[]).map(function(x){return x.id})}
+  else{await window.ordLoadPages()}
+  var m=mine();nav.hidden=!(m.length>0);if(nav.hidden)return;
+  /* عدد بس (head) مع فلترة على السيرفر بدل تنزيل ٢٠٠ طلب كاملة */
+  var c=0;
+  var q=await sb.from('docs').select('id',{count:'exact',head:true}).eq('col','ord').eq('data->>st','new').in('data->>pg',m);
+  if(q&&!q.error){c=Number(q.count||0)}
+  else{
+   var r2=await sb.from('docs').select('id,data').eq('col','ord').eq('data->>st','new').limit(200);
+   c=((r2&&r2.data)||[]).filter(function(x){var d=x.data||{};return m.indexOf(d.pg)>=0}).length;
+  }
+  var bd=document.getElementById('ordBadge');if(bd){bd.hidden=!(c>0);var i=bd.querySelector('i');if(i)i.textContent=String(c)}
+ }catch(e){}};
 window.ordRender=async function(){var el=document.getElementById('v-orders');if(!el)return;await window.ordLoadPages();var m=mine();el.innerHTML='<div class="card" style="margin:12px;padding:16px;color:var(--tx2)">بجيب الأوردرات…</div>';
  if(!m.length){el.innerHTML='<div class="card" style="margin:12px;padding:16px;color:var(--tx2)">مفيش صفحة متجر باسمك لسه.</div>';return}
- var r=await sb.from('docs').select('id,data').eq('col','ord').order('ts',{ascending:false}).limit(200);var rows=((r&&r.data)||[]).filter(function(x){return m.indexOf((x.data||{}).pg)>=0});
+ var r=await sb.from('docs').select('id,data').eq('col','ord').in('data->>pg',m).order('ts',{ascending:false}).limit(200);var rows=((r&&r.data)||[]);
+ if(r&&r.error){var r0=await sb.from('docs').select('id,data').eq('col','ord').order('ts',{ascending:false}).limit(200);rows=((r0&&r0.data)||[]).filter(function(x){return m.indexOf((x.data||{}).pg)>=0})}
  if(!rows.length){el.innerHTML='<div class="card" style="margin:12px;padding:16px;color:var(--tx2)">مفيش أوردرات لسه.</div>';return}
  var h='<div style="padding:12px 12px 0"><b style="font-size:16px">أوردراتي</b><div style="color:var(--tx2);font-size:12.5px;margin-top:4px">'+rows.length+' طلب</div></div>';
  rows.forEach(function(x){var d=x.data||{};var st=d.st||'new';var lb=st==='new'?'جديد':(st==='done'?'تم':'اتلغى');var cl=st==='new'?'#2563eb':(st==='done'?'#16a34a':'#94a3b8');var it=d.item||{};
@@ -9292,7 +9313,9 @@ document.addEventListener('click',async function(e){var b=e.target&&e.target.clo
  try{var r=await sb.from('docs').select('id,data').eq('col','ord').eq('id',id).limit(1);var row=(r&&r.data&&r.data[0]);if(!row)return;var d=Object.assign({},row.data,{st:st});var u=await sb.from('docs').update({data:d}).eq('col','ord').eq('id',id);if(u&&u.error){toast('مش قادر أحدّث الطلب');return}window.ordRender();window.ordBadge()}catch(e2){}},true);
 var nb=document.getElementById('ordNav');if(nb)nb.addEventListener('click',function(){setTimeout(function(){try{window.ordRender()}catch(e){}},40)});
 setTimeout(function(){try{window.ordBadge()}catch(e){}},1500);
-setInterval(function(){try{window.ordBadge()}catch(e){}},5000);
+setInterval(function(){try{window.ordBadge()}catch(e){}},30000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden){try{window.ordBadge()}catch(e){}}});
+addEventListener('online',function(){try{window.ordBadge()}catch(e){}});
 })();
 
 </script>
