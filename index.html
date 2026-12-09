@@ -2158,7 +2158,7 @@ html[data-theme="light"] article.card.covp>.md{background:#0b1220}
 #v-profile .puser{margin-top:6px!important}
 #v-profile #pLast{margin-top:4px}
 #v-profile #pLast:empty{display:none}
-@media (max-width:420px){#v-profile #pname{font-size:20px!important;line-height:1.3!important;font-weight:800!important}}</style><link rel="preconnect" href="https://zrztpsecsdvcmgkbygeu.supabase.co" crossorigin><link rel="dns-prefetch" href="https://zrztpsecsdvcmgkbygeu.supabase.co"><meta name="xtitle-public" content="v258"><style id="x-guest-hide">body:has(#login:not([hidden])) main{visibility:hidden}</style>
+@media (max-width:420px){#v-profile #pname{font-size:20px!important;line-height:1.3!important;font-weight:800!important}}</style><link rel="preconnect" href="https://zrztpsecsdvcmgkbygeu.supabase.co" crossorigin><link rel="dns-prefetch" href="https://zrztpsecsdvcmgkbygeu.supabase.co"><meta name="xtitle-public" content="v259"><style id="x-guest-hide">body:has(#login:not([hidden])) main{visibility:hidden}</style>
 <style id="x-chk">#chk{padding:2px 0 0;text-align:center}#chk .xicon{width:56px;height:56px;border-radius:50%;background:rgba(37,99,235,.12);display:flex;align-items:center;justify-content:center;margin:4px auto 0;font-size:26px}#chk .xt{font-size:20px;font-weight:800;color:var(--tx);margin:10px 0 6px}#chk .xp{font-size:14.5px;line-height:1.8;color:var(--tx2);margin:0 0 10px}#chk .xem{font-weight:800;color:var(--tx);direction:ltr;display:inline-block}#chk ol{text-align:right;margin:0 auto 14px;padding-inline-start:20px;max-width:340px}#chk li{font-size:14px;line-height:1.9;color:var(--tx2);margin:2px 0}#chkBack{display:inline-block;margin-top:10px;font-size:14px;color:var(--bl)}#chk .xnote{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.45);color:#fecdd3;font-size:13.5px;line-height:1.75;text-align:right}
 .lcard.chk-on>h2,.lcard.chk-on>#lmsg,.lcard.chk-on>.atabs,.lcard.chk-on>#aName,.lcard.chk-on>#aEmail,.lcard.chk-on>#aPwd,.lcard.chk-on>#aGo,.lcard.chk-on>#aForgot,.lcard.chk-on>.or,.lcard.chk-on>#gbtn,.lcard.chk-on>.lfirst,.lcard.chk-on>#aMsg{display:none!important}
 </style>
@@ -6215,7 +6215,8 @@ function pgImgsEditor(p){
  return '<div class="pf-imgs" id="pfImgsBox">'+im.map(function(u,i){return '<span data-i="'+i+'"><img alt="" src="'+E(murl(u))+'"><button type="button" class="pf-imgx" data-i="'+i+'">×</button></span>'}).join('')+'</div>'+
   '<input type="file" id="pfImgIn" accept="image/*" multiple style="font-size:12px">';
 }
-function pageForm(p,pre){
+function __xNeedLogin(msg){try{toast(msg)}catch(e){}try{closeOv()}catch(e){}try{var lv=document.getElementById('login');if(lv){lv.hidden=false}window.scrollTo(0,0)}catch(e){}}
+function pageForm(p,pre){ if(typeof me==='undefined'||!me||!me.id||me.id==='local'){__xNeedLogin('سجّل دخولك الأول عشان تعمل صفحة لمحلك');return}
  FAV=null;FCV=null;
  openOv('<h3>'+(p?'تعديل الصفحة':'إنشاء صفحة جديدة')+'</h3>'+
   '<input id="pfName" placeholder="اسم الصفحة" value="'+(p?esc(p.name):'')+'">'+
@@ -6248,7 +6249,7 @@ function groupForm(g){
   '<div class="pgx-orow"><button class="pgx-btn" id="gfSave">'+(g?'حفظ':'إنشاء')+'</button><button class="pgx-btn2" id="gfCancel">إلغاء</button></div>');
  $('#gfSave').dataset.gid=g?cur.gr:'';
 }
-async function savePage(pid){
+async function savePage(pid){ if(typeof me==='undefined'||!me||!me.id||me.id==='local'){__xNeedLogin('سجّل دخولك الأول عشان تنشر');return}
  const name=($('#pfName').value||'').trim();if(!name){toast('اكتب اسم الصفحة');return}
  const d=pid?{...D.pages[pid]}:{uid:me.id,ts:Date.now()};
  d.name=name;d.desc=($('#pfDesc').value||'').trim();d.cat=$('#pfCat').value;
@@ -6282,7 +6283,7 @@ async function savePage(pid){
  if(_imgFail)setTimeout(function(){toast(_imgOk+' صورة اترفعت، و'+_imgFail+' فشلت. جرّب ترفعهم تاني من تعديل الصفحة')},1400);
  cur.pg=id;go('page');renderPageDetail();
 }
-async function saveGroup(gid){
+async function saveGroup(gid){ if(typeof me==='undefined'||!me||!me.id||me.id==='local'){__xNeedLogin('سجّل دخولك الأول عشان تنشر');return}
  const name=($('#gfName').value||'').trim();if(!name){toast('اكتب اسم الجروب');return}
  const d=gid?{...D.groups[gid]}:{uid:me.id,ts:Date.now()};
  d.name=name;d.desc=($('#gfDesc').value||'').trim();d.priv=$('#gfPriv').value;d.area=(($('#gfArea')||{}).value||'').trim();
