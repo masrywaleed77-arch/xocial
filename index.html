@@ -2158,7 +2158,7 @@ html[data-theme="light"] article.card.covp>.md{background:#0b1220}
 #v-profile .puser{margin-top:6px!important}
 #v-profile #pLast{margin-top:4px}
 #v-profile #pLast:empty{display:none}
-@media (max-width:420px){#v-profile #pname{font-size:20px!important;line-height:1.3!important;font-weight:800!important}}</style><link rel="preconnect" href="https://zrztpsecsdvcmgkbygeu.supabase.co" crossorigin><link rel="dns-prefetch" href="https://zrztpsecsdvcmgkbygeu.supabase.co"><meta name="xtitle-public" content="v275"><style id="x-guest-hide">body:has(#login:not([hidden])) main{visibility:hidden}</style>
+@media (max-width:420px){#v-profile #pname{font-size:20px!important;line-height:1.3!important;font-weight:800!important}}</style><link rel="preconnect" href="https://zrztpsecsdvcmgkbygeu.supabase.co" crossorigin><link rel="dns-prefetch" href="https://zrztpsecsdvcmgkbygeu.supabase.co"><meta name="xtitle-public" content="v276"><style id="x-guest-hide">body:has(#login:not([hidden])) main{visibility:hidden}</style>
 <style id="x-chk">#chk{padding:2px 0 0;text-align:center}#chk .xicon{width:56px;height:56px;border-radius:50%;background:rgba(37,99,235,.12);display:flex;align-items:center;justify-content:center;margin:4px auto 0;font-size:26px}#chk .xt{font-size:20px;font-weight:800;color:var(--tx);margin:10px 0 6px}#chk .xp{font-size:14.5px;line-height:1.8;color:var(--tx2);margin:0 0 10px}#chk .xem{font-weight:800;color:var(--tx);direction:ltr;display:inline-block}#chk ol{text-align:right;margin:0 auto 14px;padding-inline-start:20px;max-width:340px}#chk li{font-size:14px;line-height:1.9;color:var(--tx2);margin:2px 0}#chkBack{display:inline-block;margin-top:10px;font-size:14px;color:var(--bl)}#chk .xnote{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(251,113,133,.12);border:1px solid rgba(251,113,133,.45);color:#fecdd3;font-size:13.5px;line-height:1.75;text-align:right}
 .lcard.chk-on>h2,.lcard.chk-on>#lmsg,.lcard.chk-on>.atabs,.lcard.chk-on>#aName,.lcard.chk-on>#aEmail,.lcard.chk-on>#aPwd,.lcard.chk-on>#aGo,.lcard.chk-on>#aForgot,.lcard.chk-on>.or,.lcard.chk-on>#gbtn,.lcard.chk-on>.lfirst,.lcard.chk-on>#aMsg{display:none!important}
 </style>
@@ -3933,7 +3933,7 @@ function xwDone(){try{localStorage.setItem('xpw1_'+me.id,'1')}catch(e){}var b=do
     loaded:function(){return ST.loaded},
     load:load,
     setPres:function(v){ST.pres=!!v;paintBtns();return save().then(function(){try{if(!ST.pres){var m=meId();if(m&&hasSb())sb.from('docs').delete().eq('col','presence').eq('id',m).then(function(){},function(){})}}catch(e){}try{if(window.XPresence&&XPresence.refresh)XPresence.refresh()}catch(e){}})}, // بعد ما الصف يتكتب فعلاً
-    setRead:function(v){ST.read=!!v;paintBtns();return save().then(function(){try{if(typeof chPaint==='function')chPaint()}catch(e){}try{if(ST.read&&window.XRead)XRead.ensure(typeof cur!=='undefined'?cur:null)}catch(e){}})}
+    setRead:function(v){ST.read=!!v;paintBtns();return save().then(function(){try{if(!ST.read){var m=meId();if(m&&hasSb())sb.from('docs').delete().eq('col','mrd').eq('uid',m).then(function(){try{if(typeof chPaint==='function')chPaint()}catch(e){}},function(){})}}catch(e){}try{if(typeof chPaint==='function')chPaint()}catch(e){}try{if(ST.read&&window.XRead)XRead.ensure(typeof cur!=='undefined'?cur:null)}catch(e){}})}
   };
 
   window.XRead={
@@ -3974,11 +3974,17 @@ function xwDone(){try{localStorage.setItem('xpw1_'+me.id,'1')}catch(e){}var b=do
     }
   };
 
+  // v276: الإعدادات تتحمل مع فتح التطبيق، مش بس من شاشة الإعدادات
   var tries=0;
   var iv=setInterval(function(){
-    if(meId()&&hasSb()){clearInterval(iv);load()}
-    else if(++tries>240)clearInterval(iv);
+    if(meId()&&hasSb()){clearInterval(iv);load();hook()}
+    else if(++tries>1800)clearInterval(iv); // ٣٠ دقيقة قبل ما يستسلم
   },1000);
+  function hook(){
+    try{window.xsb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED')load()})}catch(e){}
+    try{document.addEventListener('visibilitychange',function(){if(!document.hidden)load()})}catch(e){}
+    try{var b=document.getElementById('msgBtn');if(b)b.addEventListener('click',function(){load()})}catch(e){}
+  }
 })();
 </script>
 <script id="xpro-js">
